@@ -75,6 +75,8 @@ mark · type · start/end (mm, plan system) · location line (centre / finish fa
 Per level: wall end gaps/overlaps, unjoined ends, duplicates (same line, same type), walls not reaching their top, rooms that do not close (`create_room` test points or a room-boundary check), warnings delta.
 - **Exterior walls against the linked structure, per storey** `[VERIFIED RSUD 2026-11-30]` (rule; thresholds `[EXPERIMENTAL RSUD]`): the wall centre lies outside every structural face it passes by half the wall thickness + 3 mm. Test **columns, beams and slab edges** and report which were tested (`facade.md` rule 2).
 - **Wall plane vs the walls above and below:** list steps between storeys; a flush facade is a decision per face (`facade.md` rule 7).
+- **Wall completeness against the finish plan** before floors `[VERIFIED RSUD-ARS 2026-12-02]`: every wall line drawn on the floor pattern / wall-type plan has a wall (thin partitions too). Missing partitions merged rooms and left floors without boundaries on RSUD.
+- **Disallow the join at an end before moving that end** (auto-join pulled two ends back to the old corner); never reuse the curve of a wall deleted in the same call (`envelope.md` §3) `[VERIFIED RSUD-ARS 2026-12-02]`.
 - A moved wall takes its cross walls, parapet and glass with it: nothing follows by itself unless it was joined (`facade.md` rules 4–6).
 
 ### B6. Verification
@@ -88,4 +90,4 @@ Counts and lengths per type vs plan; thickness per type; base/top z vs section; 
 | Inserts disappear | Host wall deleted | Capture insert data, re-place after | [IMPORTED KPwBI-ARS] |
 
 ## Related
-`building-logic.md`, `types-and-materials.md`, `openings-placement.md`, `floors.md`, `facade.md`.
+`building-logic.md`, `types-and-materials.md`, `openings-placement.md`, `floors.md`, `facade.md`, `envelope.md`.

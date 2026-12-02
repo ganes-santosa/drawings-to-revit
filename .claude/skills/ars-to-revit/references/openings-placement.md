@@ -34,7 +34,7 @@ mark (`DR-<code>-<lvl>-nn` / `W-<code>-<lvl>-nn`) · code → type · plan point
 1. **Never load/reload families and place in the same call.**
 2. `doc.Create.NewFamilyInstance(pt, symbol, wall, level, StructuralType.NonStructural)`.
 3. Set `INSTANCE_SILL_HEIGHT_PARAM` (windows) **every time**: placing with a point at level z gives sill 0 and ignores the type's Default Sill Height; copy it from the type (or the drawing) right after placing `[VERIFIED 2026-11-25, scratch model]`.
-4. `doc.Regenerate()`, **then** `flipFacing()` if `FacingOrientation · wall.Orientation < 0` (or per the drawing), then `Regenerate()` again. Flipping before Regenerate leaves units uncut.
+4. `doc.Regenerate()`, **then** `flipFacing()` if `FacingOrientation · wall.Orientation < 0` (or per the drawing), then `Regenerate()` again. Flipping before Regenerate leaves units uncut. Confirmed on RSUD doors `[VERIFIED RSUD-ARS 2026-11-30]`: place one test door first, flip after Regenerate when the dot product is negative, verify with `FindInserts`. A curtain wall that held a door family was replaced there by a basic wall + steel door, on the user's choice (ask; do not decide).
 5. First placement after a load sometimes fails: delete and re-place.
 6. Mark + Comments; per-instance try/catch; return `mark | id | result`; one level per call.
 - MCP alternative `create_point_based_element` (hostWallId, facingFlipped) exists `[THEORY]`, not yet tried; prefer the script route until it is tested.

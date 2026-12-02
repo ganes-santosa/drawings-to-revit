@@ -60,6 +60,13 @@ How to read an architectural DED set: which sheet answers which question, how to
 - **Evidence picture for a user decision:** one image with the plan crop (line highlighted; `scripts/plan_crop.py` crops by plan mm with ruler labels), the elevation crop and the conflicting sheet, each captioned with sheet number and what it shows; then 2–3 options, recommended first. Decisions came back in one message.
 - After an addendum: `workflows/revision-workflow.md` (list first, change nothing).
 
+### Finish plans: tags, legends, hatches `[VERIFIED RSUD-ARS 2026-12-02]`
+- **Read the latest revision of each sheet first** and diff legend and tags against the previous one (`scripts/floor_zones.py tags … --old-tags`). An addendum pattern plan added 17 tags and a new legend item; the old sheet made an area look "not drawn".
+- **Tags by glyph height:** legend numbers on the plan are small 1–2 digit words; grid bubbles and the legend table are about twice as high. The two PDF libraries report different heights for the same text: use the tool's automatic cut.
+- **Hatching may place a boundary; it may not name a finish** (user rule on RSUD, 2026-11-30, refined 12-02). The finish comes from the tag; a tag that disagrees with the hatch is a conflict to log.
+- **Two hatch layers can share one area** (line end points cluster at two coordinates 90 mm apart): take the boundary from the most common end point.
+- **Always calibrate, never trust the scale note** (a sheet labelled 1:100 was drawn 1:400).
+
 ## Failure cases
 See `troubleshooting.md` (rows tagged drawings).
 

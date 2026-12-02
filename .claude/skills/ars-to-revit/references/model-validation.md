@@ -29,9 +29,13 @@ What to check, how, and the pass condition. The order of use: `workflows/quality
 | 16 | **Facade audit** | `scripts/revit/audit_facade.cs` (`facade.md` §4): glass in the host plane, opening behind it, clear of columns / framing / floor edges, ends closed | `d = 0`, opening, clearance, gaps 0, or accepted list | columns [VERIFIED RSUD 2026-11-30]; rest [THEORY] |
 | 17 | **Ray verification** | `scripts/revit/ray_first_hit.cs`: from outside, glass at every strip and wall beside it; corner diagonals blocked | all as expected | [VERIFIED RSUD 2026-11-30] |
 | 18 | **Glazed roof kept its shape** | panel count and bbox height after any type or grid change (`roofs.md` §C) | not 1 flat panel on a vault | [VERIFIED RSUD 2026-11-30] |
+| 20 | **Floor coverage per level** | `floor_remainder.cs` in audit mode + `floor_zones.py coverage` (`floors.md` F7): STR slab m², floor m², uncovered m², uncovered regions ≥ 1 m² | 0 regions, or each on the accepted list | method [VERIFIED RSUD-ARS 2026-12-02]; audit mode [THEORY] |
+| 21 | **Labelling basis split** | m² by tag vs by each inferred basis (`floor_zones.py label`, `floors.md` F5) | Reported every time | [VERIFIED RSUD-ARS 2026-12-02] |
+| 22 | **Area before / after any rebuild** | m² per level per category recorded before a delete-and-rebuild, compared after | No drop without the user's agreement | [VERIFIED RSUD-ARS 2026-11-26] (the failure) |
 | 19 | **"Clean" checks** | no structure showing through glass or walls, no dark gap between a window and its wall, corners closed (#16, #17) | 0 | [VERIFIED RSUD 2026-11-30] (user's definition) |
 
 - Bounding-box overlap checks were reliable; intersect filters threw `[IMPORTED STR]`.
+- **A count is not a coverage.** Floor counts and m² looked fine while most of a level had no floor: report "% of slab covered" (#20) `[VERIFIED RSUD-ARS 2026-12-02]`. The same idea applies to ceilings and roofs: compare covered area with the target area (workflow B7).
 - **Look behind what you model:** piers stopped short exposed a column; extend to the slab underside `[IMPORTED KPwBI-ARS]`.
 
 ## 3. Common mistakes seen `[IMPORTED KPwBI-ARS]`

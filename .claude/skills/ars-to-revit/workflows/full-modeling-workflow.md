@@ -10,7 +10,7 @@ Load each linked file **when its phase starts**. Keep a running project log (`as
 
 ## Phase 3 — Modelling (dependency order, `references/building-logic.md` §6)
 1. Walls — `references/walls.md` (+ `types-and-materials.md`)
-2. Floors — `references/floors.md`
+2. Floors — `references/floors.md` (walls complete first; coverage gate per level)
 3. Door/window families — `references/openings-families.md`
 4. Door/window placement — `references/openings-placement.md`
 5. Ceilings — `references/ceilings.md`

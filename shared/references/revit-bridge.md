@@ -28,6 +28,7 @@ return sb.ToString();
 - **Keep scripts around 4–5k characters**, typed C# (`dynamic` timed out), `Func<>` lambdas instead of local functions. A 9k script timed out three times with nothing committed; split in three it ran in under a second `[IMPORTED KPwBI]`.
 - **A timeout is usually slowness, not a failure: the script often completed** `[VERIFIED RSUD 2026-11-30]`. After a timeout: wait, **re-query the state**, then decide. Never re-run a write blindly. (RSUD: 32 of 32 rods existed after one "timeout"; a script with 5 wall moves, 5 end edits and a new wall reported a timeout and had completed.)
 - **The next call can return the previous script's result** `[VERIFIED RSUD]`. Start every report with a label that identifies the script and the counts it should produce; distrust a reply that does not match.
+- Seen again on floors `[VERIFIED RSUD-ARS 2026-12-02]`: 70 `Floor.Create` per call exceeded the timeout but completed, and the reply to the next call was that call's result. Keep batches small (≤ 30 floors), skip existing Marks, count in a separate call.
 - What is slow: loops with `document.Regenerate()` inside (wall moves, joins), dozens of commits, nested loops of API calls. Batches of about 4 host-wall moves ran normally `[EXPERIMENTAL RSUD]`. Copy element data into arrays, compute, write only what changed (700 × 700 beams in under a second) `[VERIFIED RSUD]`. Log progress to a text file inside long loops `[VERIFIED 2026-11-25]`.
 - **One level per call** for heavy rebuilds (several levels raised "insufficient memory" and rolled everything back) `[VERIFIED RSUD 2026-11-24]`.
 - Errors arrive in Chinese: `执行失败: Exception has been thrown by the target of an invocation` = runtime exception; `代码编译错误` = compile error with a line number; `代码执行超时` = timeout `[IMPORTED KPwBI]`.
@@ -36,6 +37,9 @@ return sb.ToString();
 - The bridge wraps the script in one transaction. **An exception that escapes rolls everything back. An exception the script catches (returning a string) commits everything done before it** `[VERIFIED RSUD 2026-11-30]` (type parameters were changed, then a collector threw; the change stayed). So: reads and checks first, writes last; either let errors escape or read back what committed.
 - An exception in the **reporting** part rolled back the modelling too: keep reporting in a separate read-only call `[VERIFIED RSUD 2026-11-24]`.
 - **Read back in a separate call.** Values read in the same script after a change can be stale (`Wall.Orientation` after `Flip()`, `Flipped`; `HOST_AREA_COMPUTED` reads 0 until `document.Regenerate()`) `[VERIFIED RSUD]`. Revit may also delete elements at commit ("Can't make type") although the script returned OK `[IMPORTED KPwBI]`.
+- **Delete and create in one call is a trap** `[VERIFIED RSUD-ARS 2026-12-02]`: reusing the `Curve` of a wall deleted in the same call made `Wall.Create` throw, and the delete alone was committed. Record geometry as numbers before deleting; build new curves from the numbers.
+- **Unexpected dialog: ask the user to press Cancel, not OK,** then count what committed (both a commit and a rollback were seen) `[VERIFIED RSUD-ARS 2026-12-02]`.
+- A script that opens its own Transaction on a document that is not the active one threw and changed nothing `[VERIFIED RSUD-ARS 2026-12-02]`: write only to the active document; check `document.Title` at the start of every task, even inside one chat.
 - `[OPEN]` `Wall.Flip()` on curtain walls toggled `Flipped` while `Orientation` did not change. Do not use `Orientation` to decide a curtain wall's exterior side; check in a plan view.
 - **Modal dialogs freeze the API and look like timeouts:** floors or walls overlapping, "Can't keep elements joined", "identical instances in the same place", moving or changing a model group, "circular chain of references" (hosted floor openings), "Can't make cut-out". The next call times out too. The user dismisses it (**Unjoin / OK, never Delete**); then count what committed `[VERIFIED RSUD]`. Avoid overlap warnings by construction (delete the old element first in the same call).
 - **Silent failure handling** `[VERIFIED 2026-11-25]`: subscribe `app.FailuresProcessing += h` (delete warnings; on errors `e.SetProcessingResult(FailureProcessingResult.ProceedWithRollBack)`), unsubscribe in `finally`: the commit returns `RolledBack` instead of a dialog. It does not catch failures raised inside `FamilyManager.Set` in a family document.
@@ -54,6 +58,8 @@ return sb.ToString();
 | `ElementIntersectsElementFilter`-style clash scripts threw; bounding-box overlap checks were reliable | `[IMPORTED KPwBI]` |
 | `StructuralType.Brace` lets Revit re-attach member ends (moved up to 15 m): place steel as Beam | `[VERIFIED RSUD 2026-11-25]` |
 | Setting `LocationCurve.Curve` on a beam resets `STRUCTURAL_BEAM_END0/1_ELEVATION` to 0: read the offsets first, write them back | `[VERIFIED RSUD]` |
+| **Solid Booleans without changing the model** work and are fast: `GeometryCreationUtilities.CreateExtrusionGeometry`, `BooleanOperationsUtils.ExecuteBooleanOperation(a, b, Difference)` in try/catch per cutter (a few throw: log their position), `SolidUtils.SplitVolumes`, `PlanarFace.GetEdgesAsCurveLoops`; `HostObjectUtils.GetTopFaces` + `GetGeometryObjectFromReference`; other open documents through `Application.Documents` (no link needed). 36 slabs × 398 cutters ran in 2.5 s | `[VERIFIED RSUD-ARS 2026-12-02]` |
+| `ModelTextType`: `get_Parameter(BuiltInParameter.TEXT_SIZE / TEXT_FONT)` returns null, use `LookupParameter("Text Size")`; `app.FamilyTemplatePath` is the root, templates are under `English\` | `[VERIFIED RSUD-ARS 2026-12-02]` |
 | Work through the bridge: `NewFootPrintRoof(curves, level, type, out mc)` + `set_DefinesSlope`, `ROOF_LEVEL_OFFSET_PARAM`; `Create.NewOpening(wall, p1, p2)`; shaft `NewOpening(baseLevel, topLevel, CurveArray)`; `Wall.Create` with a profile; `ColumnAttachment.*`; `ImageExportOptions`; `ReferenceIntersector` with links; `ElementTransformUtils.MoveElement` / `CopyElement`; `BooleanOperationsUtils`; `File.ReadAllLines` / `WriteAllText` | `[VERIFIED RSUD]` |
 
 ## 7. Patterns
@@ -85,9 +91,11 @@ First choice stays `get_selected_elements`. A selection can hold an **opening**,
 
 ## 9. Cloud session linked to the user's PC `[VERIFIED RSUD 2026-11-30]`
 - Drawings are **staged** into the workspace and results **committed** back. A commit can write a stale copy: wait a few seconds after writing, then check sizes with a directory listing (one document write was lost this way). Staged copies are snapshots: re-stage a document before editing it if another agent may have written.
+- **A file committed to the PC may not be visible to Revit for some seconds** `[VERIFIED RSUD-ARS 2026-12-02]`: a script read a 101-line version after a 103-line commit. Wait, or check the line count, before running a script that reads it.
 - File names with `~` are refused by staging. Used on RSUD: `File.Copy` through a Revit script into the exports folder under a clean name; tell the user.
 - The workspace may allow no installs. The Python scripts run on **either pdfplumber or PyMuPDF** through `scripts/pdfio.py`, plus Pillow and numpy; nothing else.
 - Large script inputs and outputs go through files on the PC, then stage.
+- Revit journals give independent timing of agent calls and human UI events (`%LOCALAPPDATA%\Autodesk\Revit\Autodesk Revit 2026\Journals`) `[VERIFIED RSUD-ARS 2026-12-02]` (seen; no tool in this repo yet).
 
 ## Related
 `troubleshooting.md`, `model-validation.md`, `revit-api-and-automation.md` (this skill's environment record), `workflows/revision-workflow.md`.

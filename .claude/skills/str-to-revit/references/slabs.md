@@ -184,6 +184,9 @@ RSUD had voids modelled level by level: 59 shaft openings plus 184 sketch holes,
 - **Split runs are expected:** a void drawn 500 mm off on one level splits the stack (RSUD west stair: Lantai 2–4 and Lantai 6–Rooftop). Do not force it beyond the agreed tolerance; list the split levels for the user.
 - **Sketch holes cannot be removed by script:** the MCP always has a transaction open (`document.IsModifiable == true`), so `SketchEditScope` cannot start `[LIMIT]`. The only route is rebuilding the slab (`Floor.Create` with the remaining loops, copy type, level, offset, Mark, Comments, re-join every beam; RSUD slabs had 18–308 joins each); the user declined it as too invasive. With sketch holes kept, merge only stacks that already have shaft openings: a shaft over sketch-hole-only voids adds elements without removing any.
 
+### B5d. The slabs are the architecture model's coverage target `[VERIFIED RSUD-ARS 2026-12-02]`
+The `ars-to-revit` skill measures floor coverage against the **top faces of these slabs** (its `floors.md` F2–F7) and cuts its finish floors from them. So: slab outlines must be complete and clean before the architecture floors start (the slab audit below), sunk panels keep their own lower top (the finish thickness is read from it), and **dilatation joints stay modelled as gaps** between slabs and are recorded in the project log with their position and width (RSUD: a 100 mm joint between grids 9 and 10; the floors stop on both sides). A rebuilt slab (new id, changed outline) invalidates the floors cut from it: tell the architecture side (`building-logic.md` §7).
+
 ### B6. Verification — the slab audit (what "done" means for a level)
 Run all after every change, on every level; report the numbers. Done at zero, or a short list the user accepts `[VERIFIED RSUD]` (checks); thresholds `[EXPERIMENTAL RSUD]`.
 

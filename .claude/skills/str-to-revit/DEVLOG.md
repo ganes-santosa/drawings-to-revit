@@ -2,6 +2,9 @@
 
 Newest first. Record: structure changes, verified workflows, unresolved issues, lessons. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-02 — RSUD improvement brief 2 (ARS floors): structural side (unreleased)
+- `slabs.md` B5d: slab top faces are the coverage target of the architecture floors; joints stay gaps and are recorded; `building-logic.md` §7 row for rebuilt slabs. Shared `revit-bridge.md` gained the solid Boolean facts and the delete-and-create trap.
+
 ## 2026-12-02 — RSUD improvement brief 1: calibration, tags, columns, addenda, shared bridge (unreleased)
 - Source: brief from the RSUD Cakung structure chat (sessions 11-26..30), kept in `assets/field-reports/2026-12-02-rsud-cakung-calibration-tags-addendum.md`. Rules tagged `[VERIFIED RSUD <date>]` were run by that agent, not here; thresholds `[EXPERIMENTAL RSUD]`.
 - **Calibration:** `pdf_calibrate.py` rewritten: `bubbles`, `check`, `--save cal.json`, `calib()` for other scripts, `lines` kept as fallback. `grids-and-levels.md` §5 rewritten (bubble centres, dimension chain, self-check, model grids are not the reference, reissued sheets shift).

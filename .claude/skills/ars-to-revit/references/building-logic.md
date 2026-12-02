@@ -1,7 +1,7 @@
 # Building logic — hosting, joins, enclosure, heights, ARS vs STR
 
 > Legend: `[VERIFIED src]` `[IMPORTED KPwBI-ARS]` `[IMPORTED STR]` `[EXPERIMENTAL]` `[THEORY]` `[LIMIT]` `[OPEN]` (SKILL.md §8).
-> Last reviewed: 2026-11-24 · Revit tested: none yet in this skill.
+> Last reviewed: 2026-12-02 (rule 10 and the wall completeness step from the RSUD field reports) · Revit tested: none in this skill's own sessions.
 
 ## 1. Scope
 The architectural equivalent of the STR skill's "nothing floats": rules every element must satisfy *as a building*, plus the checks that prove them. Element files apply them; `model-validation.md` checks them.
@@ -15,7 +15,8 @@ The architectural equivalent of the STR skill's "nothing floats": rules every el
 6. **Floors sit inside the wall boundaries** they belong to: architectural finish floors stop at the wall finish face (or run under walls, by project convention: decide once, record it); no floor edge visible past an exterior wall face. A slab edge beyond the wall face showed inside niches on KPwBI `[IMPORTED KPwBI-ARS]`.
 7. **Ceilings sit inside room boundaries at the drawn height** and below the structure above (beam soffit, slab underside, ducts if modelled) `[THEORY]`.
 8. **Roofs rest on their supports:** wall tops, ring beams, trusses or purlins from STR; eave and ridge heights match the section `[IMPORTED KPwBI-ARS]`.
-9. **No tiny overlaps.** New walls must sit exactly on existing faces; 1–4 mm overlaps raised modal dialogs on KPwBI `[IMPORTED KPwBI-ARS]`.
+9. **No tiny overlaps.** New walls must sit exactly on existing faces; 1–4 mm overlaps raised modal dialogs on KPwBI `[IMPORTED KPwBI-ARS]` and on RSUD (3 mm, envelope pilot) `[VERIFIED RSUD-ARS 2026-12-02]`.
+10. **Every structural slab area at a level carries an architectural floor, a recorded void, or an accepted exception** `[VERIFIED RSUD-ARS 2026-12-02]`. Coverage is measured against the STR slab top faces, not against rooms (`floors.md` F2–F7): a model passed every other check with 65 % of a level uncovered.
 
 ## 3. Host table (planning, before placing)
 | Element | Valid host / support | Planning column |
@@ -36,10 +37,10 @@ Check, never rank: column sizes and positions vs wall thickness and finishes; SF
 - **One owner per element:** framing that STR models (glazed roof steel, canopy frames) is not modelled again in ARS (`roofs.md` §C).
 
 ## 6. Order of work (dependency)
-levels/grids → STR check → walls (types, then walls, joins) → floors → door/window families → door/window placement → ceilings → roofs → audit. Window-dependent items (facade work, niches) must be regenerated if windows move `[IMPORTED KPwBI-ARS]`. Deleting a host wall deletes its inserts: capture their data first and re-place `[IMPORTED KPwBI-ARS]`.
+levels/grids → STR check → walls (types, then walls, joins) → **wall completeness check against the finish plan** (thin partitions dropped in a rebuild merged rooms and broke the floors on RSUD) → floors (coverage gate) → door/window families → door/window placement → ceilings → roofs → audit. Window-dependent items (facade work, niches) must be regenerated if windows move `[IMPORTED KPwBI-ARS]`. Deleting a host wall deletes its inserts: capture their data first and re-place `[IMPORTED KPwBI-ARS]`.
 
 ## 7. Checks
-`model-validation.md` checks 3–8 implement these rules. `[OPEN]` a read-only checker script (`scripts/revit/check_building_logic.cs`): inserts hosted/cutting/within length, wall end gaps, floors outside walls. Write and test it on a scratch model.
+`model-validation.md` checks 3–8, 15–17 and 20 implement these rules. `[OPEN]` a read-only checker script (`scripts/revit/check_building_logic.cs`): inserts hosted/cutting/within length, wall end gaps, floors outside walls. Write and test it on a scratch model.
 
 ## Related
 `walls.md`, `facade.md`, `openings-placement.md`, `floors.md`, `ceilings.md`, `roofs.md`, `model-validation.md`.

@@ -1,6 +1,6 @@
 # HANDOFF — where we left off
 
-Last updated: 2026-12-02 (RSUD improvement brief 1 integrated in both skills; see the section below) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
+Last updated: 2026-12-02 (both RSUD improvement briefs integrated; see the section below) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
 - Git remote `origin` = `https://github.com/ganes-santosa/drawings-to-revit.git` (GitHub repo renamed from `str-to-revit` on 2026-11-25; the old address redirects).
 - Local folder: rename `D:\Outpost\Coding\str-to-revit` → `D:\Outpost\Coding\drawings-to-revit` is pending; it was blocked while a session had it open. The old `ars-to-revit` folder's `samples` junction points at the old path.
 
@@ -21,6 +21,15 @@ The RSUD Cakung modelling agent handed over two briefs. The user asked to integr
 - Evidence: field reports in both skills' `assets/field-reports/2026-12-02-…`. The RSUD scripts themselves are on the user's PC in `D:\Outpost\Coding\exports\skill-scripts-2026-12-02\` (not in the repo: hard-coded to the project).
 - **Nothing was run in Revit in this session.** First things to run on a scratch model: `export_elements.cs` (then feed the Python checks), `audit_facade.cs`, `audit_coverage.cs`, and the planted faults in STR `assets/examples/live-test-plan.md`.
 - Overlaps between the two briefs, handled once: bridge behaviour (one shared file), calibration (bubble circle centres + self-check; grid lines only as fallback), "coverage" means two checks (cover above rooms here; floor coverage of the slab in brief 2), facade glass (here) vs envelope walls (brief 2), `plan_crop.py` serves both.
+
+**Brief 2 (ARS floors, envelope, signage), integrated:**
+- `floors.md` Stage B is now "coverage first" (F0–F8): STR slab top faces are the coverage target; remainder by solid Boolean; zones split by blades; finish from tags with a recorded basis; build from exact outlines; **coverage gate per level**.
+- New ARS `scripts/floor_zones.py` (tags, regions, blades, hatch, fix, label, leak, coverage) and `scripts/revit/floor_remainder.cs`, `floor_build_from_file.cs`, `floor_walls_export.cs`. The Python tool reproduces the real RSUD Lt1 result from the session's files (138 floors, 4,010 m²) and passes `--selftest` on both PDF libraries. The Revit scripts are the RSUD ones with a parameter block and one bug fix: the changed parts are **not run**.
+- New ARS routes `envelope`, `signage`, `coverage`; rule 13 "coverage and identity are separate"; building-logic rule 10; validation checks 20–22; workflow B7.
+- STR: `slabs.md` B5d (slabs are the ARS coverage target; joints stay gaps).
+- Evidence: ARS `assets/field-reports/2026-12-02-rsud-cakung-ars-floors-envelope.md`; session scripts and data on the PC in `D:\Outpost\Coding\exports\ars\`.
+- Not done: `journal_stats.py` (timing from Revit journals) was mentioned in the brief as optional and not added. The scratch-model regression test (synthetic level: 100 % coverage, two zones) is written as a test plan in `floors.md`, its Python half runs in the self-test, its Revit half waits for a scratch model.
+- **First things to run in Revit on a scratch model:** `floor_walls_export.cs` → `floor_remainder.cs` (audit mode on a level with floors, then with `SKIP` and blades) → `floor_build_from_file.cs` with COUNT = 1.
 
 ---
 
@@ -57,7 +66,7 @@ The RSUD Cakung modelling agent handed over two briefs. The user asked to integr
 
 ### What exists
 - v0.1.0: `SKILL.md` (rules, 15 routes, preferences), 14 references + template, 4 workflows, scripts (shared ones), assets (project log / RFI / type catalog templates, empty `field-reports/`, `legacy/`). Details: its `DEVLOG.md`.
-- **Focus:** setup, walls, floors, ceilings, roofs, `openings-create` (door/window families from the schedule), `openings-place` (placement), `openings` = both in order, `facade` (curtain walls, 2026-12-02), `revise`.
+- **Focus:** setup, walls, floors, ceilings, roofs, `openings-create` (door/window families from the schedule), `openings-place` (placement), `openings` = both in order, `facade`, `envelope`, `signage`, `coverage`, `revise` (2026-12-02).
 - Legacy KPwBI architectural skill archived byte-identical + item map (`assets/legacy/README.md`); content tagged `[IMPORTED KPwBI-ARS]`.
 
 ### KPwBI catalogs (2026-11-25, no Revit)

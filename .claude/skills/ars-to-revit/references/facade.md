@@ -2,7 +2,7 @@
 
 > Legend: `[VERIFIED RSUD 2026-11-30]` run on the RSUD Cakung architecture model by the modelling agent (read-back, ray test, user screenshot), not re-run here · `[EXPERIMENTAL RSUD]` one project's thresholds · `[THEORY]` `[OPEN]` (SKILL.md §8).
 > Last reviewed: 2026-12-02 · Source: `assets/field-reports/2026-12-02-rsud-cakung-facade-skylight.md` §4. Most user corrections on 2026-11-30 were facade defects.
-> Order of work: `workflows/element-modeling-workflow.md`. Basic walls: `walls.md`. Bridge behaviour and ray tools: `revit-bridge.md`. RSUD numbers are defaults for when the drawings are silent; the drawings decide.
+> Order of work: `workflows/element-modeling-workflow.md`. Basic walls: `walls.md`. Solid wall skins around the structure: `envelope.md`. Bridge behaviour and ray tools: `revit-bridge.md`. RSUD numbers are defaults for when the drawings are silent; the drawings decide.
 
 ## 1. Scope
 Curtain walls used as window strips, storefronts and skins; the walls that host them; clearance from the linked structure; corners; the parapet above. Not here: door/window families (`openings-families.md`), glazed roofs (`roofs.md`), cladding, niches and cornices (parked).

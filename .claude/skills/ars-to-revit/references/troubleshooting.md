@@ -50,6 +50,13 @@
 | Guess from a screenshot was wrong | Picture misread, or the view moved since | Export view, pixel → ray → element | revit-bridge §8 | [VERIFIED RSUD 2026-11-30] |
 | Heights read from an elevation are off by a constant | Elevation datum offset, or wrong title scale | Check one known level and edge per elevation | drawing-interpretation §5 | [VERIFIED RSUD 2026-11-30] |
 | Positions ±100 mm off on one sheet | Calibrated from grid lines or bubble text | Bubble circle centres + self-check | drawing-interpretation §4 | [VERIFIED RSUD 2026-11-27] |
+| Halls, corridors or the apron have no floor | Floors derived from rooms; open areas are not rooms | Coverage-first floors: remainder of the STR slab | floors F2–F7 | [VERIFIED RSUD-ARS 2026-12-02] |
+| Two finishes inside one floor; zones still joined after a blade | Zone not split; 30–100 mm slot at a blade end or beside a wall | `floor_zones.py leak`, then `fix` | floors F4 | [VERIFIED RSUD-ARS 2026-12-02] |
+| Floor batch "timed out", next reply is from the earlier call | 70 floors in one call | ≤ 30 per call; count in a separate call | floors F6 | [VERIFIED RSUD-ARS 2026-12-02] |
+| Element Comments cut off at the first `|` | Build script split the line on every `|` | Fixed script; read one Comments back | floors F6 | [VERIFIED RSUD-ARS 2026-12-02] |
+| Old wall deleted, new wall missing | Reused the deleted wall's Curve in the same call | Numbers first, new lines from numbers | envelope §3 | [VERIFIED RSUD-ARS 2026-12-02] |
+| Wall end jumps back after a trim | Auto-join | Disallow the join at that end first | envelope §2 | [VERIFIED RSUD-ARS 2026-12-02] |
+| Script read an old version of a file just written | Device bridge commit not yet visible to Revit | Wait; check the line count | revit-bridge §9 | [VERIFIED RSUD-ARS 2026-12-02] |
 
 Parked topics (facade niches F1, F13, F14, F20, F21; site toposolids F30; doc tool F34) stay in `assets/legacy/` until those routes exist.
 

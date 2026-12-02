@@ -50,3 +50,4 @@
 - #review [VERIFIED RSUD 2026-11-30] An audit names the categories it tested (columns, beams, slab edges are three tests); "clean" is checkable; lead reports with the outcome and state what was not checked → model-validation.md, SKILL.md §4
 - #foundations [VERIFIED RSUD 2026-11-28] Lift sheets: pit level, mid-storey separator ring, steel divider beams, ring sizes vs plans; place on the model's shaft line → foundations.md §4
 - #tools [VERIFIED 2026-12-02] All PDF scripts run on pdfplumber or PyMuPDF via pdfio.py and pass their self-tests on both; C# scripts adapted from RSUD originals are tagged with the RSUD date, generic rewrites (export_elements.cs) are [THEORY] until run
+- #slabs [VERIFIED RSUD-ARS 2026-12-02] Slab top faces are the ARS floor coverage target; joints stay gaps (100 mm joint on RSUD) and are logged; a rebuilt slab invalidates the floors cut from it → slabs.md B5d, building-logic.md §7

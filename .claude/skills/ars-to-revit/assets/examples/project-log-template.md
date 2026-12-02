@@ -8,7 +8,7 @@ One log per project, shared by the structural (str) and architectural (ars) skil
 - Project process (read first, it overrides the skill's logging and reporting defaults): instructions file · status board · timelog · package documents and their owners · exports folder (`_log\exports\`)
 - Superseded sheets: sheet | superseded by (addendum, sheet, date) · sheets not reissued stay in force
 - Units & scale · Plan coordinate system: x = …, y = … · Revit conversion: X = …, Y = … (axis flip?), ft = mm/304.8
-- Levels: name | FFL | SFL by zone (each zone's plan extent: polygon or grid range, so scripts can look up the expected offset at any point) | source sheet · conflicts between plan, section and elevation levels · Height chain (slab top → beam top → column base → cap top)
+- Slab joints (position, width; floors stop on both sides) · Levels: name | FFL | SFL by zone (each zone's plan extent: polygon or grid range, so scripts can look up the expected offset at any point) | source sheet · conflicts between plan, section and elevation levels · Height chain (slab top → beam top → column base → cap top)
 - Grids: name | position (from the dimension chain) | source · Model grid vs dimension chain differences (do not snap to model grids)
 - Calibration per sheet: file | page | method (bubbles / lines) | bubble size | knots file (`cal.json`) | self-check: worst bubble residual (pt), known on-grid element (mm)
 - STR / ARS relationship: structure built in this file or linked · transform · differences between the disciplines (asked, never ranked)
@@ -25,6 +25,8 @@ One log per project, shared by the structural (str) and architectural (ars) skil
 
 ## Architecture (ars-to-revit)
 - Decisions: finishes as wall layers or separate walls · finish floors vs combined floors · width/height basis in schedules · exterior first (per project) · date and who decided
+- Floor decisions (`floors.md` F0, asked once): coverage target (STR slab top faces / rooms only) · floor stops at wall faces or runs under walls · columns cut floors? · untagged zones: default + LOW, or left out · exterior slabs in scope? · minimum piece (m²) · floors later regenerated from rooms?
+- **Floor coverage per level** (after every floor change): level | STR slab m² | floor m² | uncovered m² | uncovered regions ≥ 1 m² | accepted list (point, reason) · m² by labelling basis (tag / inferred)
 - Type catalogs: walls, floors, ceilings, roofs, doors/windows (`type-catalog-template.csv`), final versions
 - Coordinates of non-obvious elements (off-grid, drawn offsets)
 - Improvised door/window types (`IMPROVISED`, LOW CONFIDENCE): code | what was improvised | why
