@@ -1,92 +1,31 @@
-# Revit API and automation — probing, patterns, limits
+# Revit API and automation — this skill's environment record and structural notes
 
-> Legend: SKILL.md §8 · Last reviewed: 2026-11-20
-> **Environment record (2026-11-20, local Windows 11 machine):** Revit 2026 installed (`C:/Program Files/Autodesk/Revit 2026`) `[VERIFIED]`; Revit was NOT running, so every `mcp-server-for-revit` call returned `connect to revit client failed` `[VERIFIED]` -> open Revit + the project and start the MCP add-in first. **Do not use `say_hello` to test the connection:** it opens a modal dialog and the call timed out while it waited (architecture skill, 2026-11-24) `[IMPORTED ARS]`; use the read-only probe (§3) or `get_current_view_info`. MCP tool names here are `mcp__mcp-server-for-revit__<tool>` (not the `remote-devices` prefix used in KPwBI). Local tools: `python`/`py`, `pdftotext` present; `pdftoppm` not on PATH; pdfplumber/PyMuPDF not yet checked `[VERIFIED]`. Dynamo/pyRevit not probed `[OPEN]`. All Revit API items below are `[THEORY]` or `[IMPORTED KPwBI]` until run via `assets/examples/live-test-plan.md`.
+> Legend: SKILL.md §8 · Last reviewed: 2026-12-02
+> **The bridge behaviour moved to `revit-bridge.md`** (one original shared with the architecture skill, merged 2026-12-02). Old pointers: probe "§3" → `revit-bridge.md` §2; bridge behaviour "§4" → §4–6; patterns "§5" → §7.
 
-## 1. Purpose and scope
-How to discover and use the automation environment safely; known behaviour of the MCP bridge.
+## 1. Environment record
+- **2026-11-20, local Windows 11 machine:** Revit 2026 installed (`C:/Program Files/Autodesk/Revit 2026`) `[VERIFIED]`; calls return `connect to revit client failed` until Revit is open with the add-in running `[VERIFIED]`. MCP tool names: `mcp__mcp-server-for-revit__<tool>`.
+- **Python:** PyMuPDF on the dev PC, pdfplumber in the cloud workspace; every PDF script runs on either through `scripts/pdfio.py` `[VERIFIED 2026-12-02]` (self-tests on both). `pdftoppm` not on PATH locally.
+- **RSUD Cakung sessions (2026-11-20..30):** cloud workspace linked to the user's PC, tools `mcp__remote-devices__mcp-server-for-revit__<tool>`, two models open (STR, and ARS with STR linked) `[VERIFIED RSUD]`. Run by the modelling agent, not in this repo's sessions.
+- Dynamo / pyRevit not probed `[OPEN]`. **None of the repo's own C# scripts have been run in Revit yet** (`check_connectivity.cs`, `audit_columns.cs`, `audit_roof.cs`, `find_duplicates.cs`, `export_elements.cs`); the RSUD work used its own scripts, the tested ones are adapted in `scripts/revit/` with their RSUD date.
 
-## 2. Candidate mechanisms
-| Mechanism | State | Notes |
+## 2. Structural notes (not shared)
+- Beam creation, justification, end offsets, joins: `beams.md` B4–B5. Setting a beam's curve resets its end offsets `[VERIFIED RSUD]`.
+- `StructuralType.Brace` lets Revit re-attach member ends: place all steel as Beam (`roof-framing.md` B4–B5) `[VERIFIED RSUD 2026-11-25]`.
+- Shaft openings (`NewOpening(baseLevel, topLevel, CurveArray)`) raised no modal; hosted floor openings raised "circular chain of references" `[VERIFIED RSUD 2026-11-24]`.
+- Column attachment API: `columns.md` B5c `[VERIFIED RSUD 2026-11-29]`.
+- Family documents: possible through `OpenDocumentFile` / `NewFamilyDocument` with an own Transaction (`revit-bridge.md` §5); `EditFamily` inside the tool transaction is not.
+
+## 3. Scripts in `scripts/revit/`
+| Script | Does | Status |
 |---|---|---|
-| `mcp-server-for-revit` (`send_code_to_revit`, `get_selected_elements`, …) | Used in KPwBI `[IMPORTED KPwBI]` | KPwBI tool name: `mcp__remote-devices__mcp-server-for-revit__send_code_to_revit`; here: `mcp__mcp-server-for-revit__send_code_to_revit` (load schema with ToolSearch `select:<full name>` if deferred) |
-| Revit API C# via MCP | Same | Code runs in `Execute` with `document` in scope and **a transaction already open** |
-| Python (pyRevit / RevitPythonShell) / Dynamo | `[OPEN]` not probed | Probe if installed |
-| External PDF processing (Python) | `[IMPORTED container]` (earlier Linux container; re-check locally) | Used for calibration/extraction, not Revit |
+| `check_connectivity.cs`, `audit_columns.cs`, `audit_roof.cs`, `find_duplicates.cs` | read-only audits | `[THEORY]` not run |
+| `export_elements.cs` | fixed export files for the Python checks | `[THEORY]` generic version |
+| `attach_top_columns.cs` | column tops to the slab over them | `[VERIFIED RSUD 2026-11-29]` |
+| `export_view.cs`, `view_pick_rays.cs`, `ray_first_hit.cs` | find what the user points at; verify by ray | `[VERIFIED RSUD 2026-11-30]` |
 
-## 3. Probe procedure (run first in every new environment)
-1. List available tools (ToolSearch for `revit`). Record names.
-2. Run a read-only probe. `[THEORY]` standard API:
-```csharp
-var sb = new System.Text.StringBuilder();
-sb.AppendLine("Title: " + document.Title);
-sb.AppendLine("Revit: " + document.Application.VersionNumber);
-sb.AppendLine("Levels: " + new FilteredElementCollector(document).OfClass(typeof(Level)).GetElementCount());
-sb.AppendLine("Grids: " + new FilteredElementCollector(document).OfClass(typeof(Grid)).GetElementCount());
-sb.AppendLine("BeamTypes: " + new FilteredElementCollector(document).OfClass(typeof(FamilySymbol)).OfCategory(BuiltInCategory.OST_StructuralFraming).GetElementCount());
-return sb.ToString();
-```
-3. Test a trivial write + rollback behaviour (create/delete a model line) to learn transaction semantics.
-4. Record results in the *Environment record* above and in `DEVLOG.md`.
+## 4. Untested capabilities to probe (backlog)
+View creation (`ViewPlan.Create`, `View3D.CreateIsometric`); schedule creation; DWG/PDF underlay import. See `assets/examples/live-test-plan.md`.
 
-## 4. Imported bridge behaviour `[IMPORTED KPwBI, Revit 2026]`
-- Script runs in `Execute` with `document`; a transaction is already open; `return` a string; build reports with `StringBuilder`.
-- **Keep scripts ≲ 4k characters.** A ~9k script with many local functions timed out (~80 s) three times with nothing committed; the same logic as three ~4k scripts ran in <1 s.
-- Errors come back in Chinese: `执行失败: Exception has been thrown by the target of an invocation` = runtime error → wrap risky parts in try/catch and return `(ex.InnerException??ex).Message`; `代码编译错误` = compile error with a line number.
-- Compiler quirks: `int[]` literals failed (use `double[]`); prefer `Func<>` lambdas over local functions.
-- Some BuiltInParameters absent in 2026 (e.g. `ROOF_CURVE_OVERHANG`): guard with `?.`/try-catch or use object methods (`FootPrintRoof.get_Overhang`).
-- Multi-step type work (create type + set params + swap) must be separate calls.
-- Clash checks: `ElementIntersectsElementFilter`-style scripts threw; **bounding-box overlap checks were reliable**.
-- `ElementTransformUtils.MoveElement` works for bulk moves.
-- Rename views with `v.Name = …` inside try/catch per view (unique names).
-- A hanging call may be a **modal dialog** in Revit (e.g. floor-overlap warning).
-- `[LIMIT]` Editing family documents through the bridge is not possible (transaction already open).
-
-### Bridge behaviour confirmed on RSUD Cakung `[VERIFIED RSUD, Revit 2026]`
-- **Any modal warning dialog freezes the API and looks exactly like a timeout**, not only the floor-overlap one: also "There are identical instances in the same place" (duplicate placement) and "Can't keep elements joined" (merging/trimming joined beams). The next call times out too. Ask the user to dismiss it (**Unjoin / OK, never Delete**), then **count what committed before retrying**: the change usually did commit.
-- A timed-out script's result can come back as the reply to the *next* call. Do not trust a reply that does not match the script just sent.
-- **Speed:** copy element data (end points, widths) into plain arrays, do the maths, write only changed elements. Nested loops of API calls time out; the array method handled 700 × 700 beams and four floors in one call in under a second.
-- Do not touch elements after deleting them in the same script (`InvalidObject`): collect, delete, then edit.
-- `out` is a C# keyword: not usable as a variable name.
-- LINQ (`.Any(...)`) worked in the host on RSUD.
-- Moving/trimming via `((LocationCurve)el.Location).Curve = Line.CreateBound(a, b)` works at scale, **but resets the beam's `STRUCTURAL_BEAM_END0/1_ELEVATION` to 0**: read the offsets first and write them back.
-
-### Bridge behaviour confirmed on RSUD roofs and voids (2026-11-25) `[VERIFIED RSUD, Revit 2026]`
-- Modal warnings that also block the API: "Highlighted floors overlap", **moving or changing a model group**. After a timeout: user closes the dialog, then re-query what committed (32 of 32 rods existed after one "timeout").
-- Avoid overlap warnings by construction: a new slab's outline never overlaps a neighbour, even briefly; or delete the old one first in the same call.
-- The MCP template always has a transaction open: `document.IsModifiable == true`, so `SketchEditScope` cannot start (no script edits of slab sketches). `Document.HasOpenTransaction` does not exist.
-- Compile quirks in Revit 2026: `ElementId.Value` (long) works, `IntegerValue` fails; `new ElementId(long)`; only `double[]` literals are safe; `Element` has no `SketchId`, cast to `Floor` first.
-- `File.WriteAllText` to the project folder works for exports (void outlines).
-- Deleting an element and reusing it in the same script throws: split into two calls and re-query by Mark.
-- `StructuralType.Brace` lets Revit re-attach member ends (moved up to 15 m); place all steel as Beam (`roof-framing.md` B4–B5).
-
-### Bridge behaviour confirmed on RSUD slabs (2026-11-24) `[VERIFIED RSUD, Revit 2026]`
-- **One level per call** for heavy rebuilds: several levels in one call raised "insufficient memory" and rolled back everything.
-- After an exception, edits made **before** the error stayed committed (seen after an InvalidObject from iterating a cached list after `Delete`). Delete last or re-collect, then read back what committed.
-- An exception in the **reporting** part of a script (e.g. reading warnings) rolled back the whole call, modelling included. Keep reporting in a separate read-only call.
-- Computed values such as `HOST_AREA_COMPUTED` read 0 until `document.Regenerate()`.
-- **File hand-off:** Python writes geometry to a text file, C# reads it with `File.ReadAllLines`. Keeps each script under ~4 kB whatever the element count.
-- Hosted floor openings raised the modal "There is a circular chain of references"; shaft openings (`NewOpening(baseLevel, topLevel, CurveArray)`) did not.
-
-## 5. Patterns
-- Small scripts; one concern each; return structured text (id | mark | result).
-- Read-back after every write. Report counts.
-- Batch size: tens to low hundreds of elements per call; tune after measuring.
-- Keep reusable scripts under `assets/examples/scripts/` once **verified**; header comment: Revit version, date, what was verified.
-- Units: API lengths in feet (mm/304.8).
-- **Re-runnable placement** `[THEORY]`: a batch must be safe to run twice. Read the Marks already in the model and skip those rows, so a retry after a timeout or modal dialog (where part of the batch usually committed) places only what is missing:
-  ```csharp
-  var have = new HashSet<string>(new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_StructuralFraming)
-      .WhereElementIsNotElementType().Select(e => e.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)?.AsString() ?? ""));
-  // per row: if (have.Contains(mark)) { sb.AppendLine(mark + "|skip, exists"); continue; }
-  ```
-  Requires a unique Mark on every row before placing (planning gate). Check with `scripts/revit/find_duplicates.cs` after any retry.
-
-## 6. Untested capabilities to probe (backlog)
-`Floor.Create` signature on the installed version; view creation (`ViewPlan.Create`, `View3D.CreateIsometric`); schedule creation (`ViewSchedule.CreateSchedule`); `document.GetWarnings()`; DWG/PDF underlay import via `ImportInstance`/`Document.Link` — see live-test plan.
-
-## 7. Failure cases
-See `troubleshooting.md` (rows tagged "API").
-
-## 8. Related
-`model-validation.md`, `revit-families.md`, `assets/examples/live-test-plan.md`.
+## Related
+`revit-bridge.md`, `troubleshooting.md`, `model-validation.md`, `revit-families.md`.

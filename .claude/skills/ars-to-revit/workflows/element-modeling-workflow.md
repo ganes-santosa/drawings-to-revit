@@ -34,7 +34,7 @@ Read every type back (parameters, not names) against the catalog; placeable; uni
 
 ## Stage B — Placement
 ### B1. Layout drawings
-Plans per level + sections/elevations for heights; calibrate each sheet on its own grid; check against a known element.
+Plans per level + sections/elevations for heights, **latest revision first**; calibrate each sheet from its grid bubbles and self-check it (`references/drawing-interpretation.md` §4).
 ### B2. Instance table
 One row per instance with its **host/support** (`references/building-logic.md` §3), position, level, heights, source, provenance. Element columns: reference §B2.
 ### B2b. Clean the table (required)
@@ -49,6 +49,9 @@ One level per call; scripts ≲ 4k characters; hosts before inserts; Mark + Comm
 Run the element audit (reference §B5b); repair only what it lists; fix the class, not the instance.
 ### B6. Gate
 `references/model-validation.md` checks for this element; warnings delta; counts vs schedule. Model errors fixed; drawing discrepancies reported, not "fixed".
+
+### B7. Completeness gate (area elements: floors, ceilings, roofs)
+Compare the **covered area with the target area**, not only the instances with the instance table: floors against the STR slab top faces (`references/floors.md` F7, coverage per level), ceilings and roofs against the rooms or footprint they must cover. Report target m², covered m² and every uncovered region ≥ 1 m²; pass = none, or each on the accepted list.
 
 ## Stage C — Close-out
 Log (final catalog, counts, assumptions, conflicts, not modelled + why) · Learn (reference + `lessons-learned.md` + `troubleshooting.md`) · Report (SKILL.md §7) + "please save the Revit model".

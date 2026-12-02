@@ -1,6 +1,6 @@
 # Beams — concrete and steel beams (Structural Framing, OST_StructuralFraming)
 
-> Legend: SKILL.md §8 · Last reviewed: 2026-11-23 · Revit tested: RSUD Cakung field report (Revit 2026, `mcp-server-for-revit`, ~2,330 → 904 beams on 4 floors; `assets/field-reports/2026-11-23-rsud-cakung-beam-cleanliness.md`) for placement, clean-up and audit; KPwBI items imported; the rest `[THEORY]`.
+> Legend: SKILL.md §8 · Last reviewed: 2026-12-02 (tags decide the type, three drawing checks: field report `assets/field-reports/2026-12-02-rsud-cakung-calibration-tags-addendum.md`) · Revit tested: RSUD Cakung field report (Revit 2026, `mcp-server-for-revit`, ~2,330 → 904 beams on 4 floors; `assets/field-reports/2026-11-23-rsud-cakung-beam-cleanliness.md`) for placement, clean-up and audit; KPwBI items imported; the rest `[THEORY]`.
 > Order of work: `workflows/element-modeling-workflow.md` (Stage A types → gate → Stage B: instance table → **clean the table** → place once → **audit and repair** → gate). This file supplies the beam-specific details for each step.
 > Support and connectivity rules (nothing floats): `building-logic.md` — read it before placing. Roof steel, trusses, purlins: `roof-framing.md`.
 
@@ -50,14 +50,20 @@ Read back b, h / profile dimensions in mm; material; every beam mark on the plan
 ## B. Placement
 
 ### B1. Where the positions and heights are
-Beam layout plan per level (beam faces as paired, often dashed lines; tags; offsets from grids); sections for top/soffit relative to the slab; slab plan for SFL zones and steps; joint locations. **Calibrate each sheet on its own grid** (sheets can be shifted against each other: `grids-and-levels.md` §5).
+Beam layout plan per level (beam faces as paired, often dashed lines; tags; offsets from grids); sections for top/soffit relative to the slab; slab plan for SFL zones and steps; joint locations. **Calibrate each sheet from its own grid bubbles and self-check it** (`grids-and-levels.md` §5; `scripts/pdf_calibrate.py bubbles … --save cal.json`). Every beam script loads that file; none derives its own calibration.
 
 ### B2. Instance table columns
 `mark | type | level | start (x,y) | end (x,y) | start support | end support | top elevation (SFL zone) | Y offset/eccentricity | flush-with-column? | CANTILEVER? | source | provenance`
 Then clean it (B2b) before anything is placed.
 
 ### B2a. Interpretation rules (how to fill the table)
-1. **Line:** centreline = midpoint of the face pair; check its width against `b`. Eccentric beams stay eccentric when drawn off-grid by a dimension (KPwBI: perimeter beams 120 mm inside column centres; roof G25 100 mm inside rows 1 and 3; secondaries at 1A − 1200 and 2A + 600) `[IMPORTED KPwBI]`.
+0. **Type: from the tag printed beside the beam** `[VERIFIED RSUD 2026-11-27]`. The drawn width is a check, never the source: do not write "measured width → type". Tag and drawn width disagree → conflict in the log. No tag can be assigned → say so in the table (`type source = NONE`), do not pick the nearest width. Reading the tags:
+   - Tags come from the text layer in plan mm (`scripts/beam_checks.py tags`). Upright tags are words; **rotated tags come out as single characters** and are regrouped by column. A tag belongs to the nearest beam **running in the tag's direction** whose span contains it.
+   - A run drawn as one line with **two different tags** is two beams: split at the tag change.
+   - **Glyph tags:** some sheets print sizes as vector outlines, not text (RSUD roof slab plan). `scripts/glyph_labels.py` clusters the strokes into a contact sheet to read by eye; record which sheets needed it.
+   - **A later sheet with real tags beats printed sizes on an earlier sheet;** a **table size is adopted only where the drawn width agrees**, otherwise it is a conflict (both: user rules on RSUD, defaults elsewhere; ask when the stakes are high).
+   - Tags beyond a beam tip (OV labels) are the usual "tag without beam": review, never auto-create.
+1. **Line:** centreline = midpoint of the face pair; check its width against the tagged type's `b`. Eccentric beams stay eccentric when drawn off-grid by a dimension (KPwBI: perimeter beams 120 mm inside column centres; roof G25 100 mm inside rows 1 and 3; secondaries at 1A − 1200 and 2A + 600) `[IMPORTED KPwBI]`.
 2. **Flush intent:** a façade/edge beam drawn with its outer face on the columns' outer face keeps that *relationship* (flush), even when the column position comes from the schedule and differs from the plan outline. Rules: `drawing-interpretation.md` §5 "Flush intent" `[VERIFIED RSUD]` (concept).
 3. **Edge beams drawn differently:** one-sided edge beams (a single dashed face line beside the slab outline) and outline-only edge beams (L1/L2) are beams too. Model them and tag `LOW CONFIDENCE`; never list them as "not modelled" (`drawing-interpretation.md` §5) `[VERIFIED RSUD]`.
 4. **Ends: resolved to the support,** along the beam's own axis: column centre, girder centreline, wall line. Not where the drawn line stops. Drawn cantilevers end where dimensioned and get `CANTILEVER` in Comments (`building-logic.md` §4).
@@ -120,6 +126,7 @@ b.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS).Set("B1 | S-401 p1
 return b.Id.ToString();
 ```
 - The creation call, `Y_JUSTIFICATION = 1` (Center), `Z_JUSTIFICATION = 0` (Top) and top height via `STRUCTURAL_BEAM_END0/1_ELEVATION`: run on ~2,300 beams `[VERIFIED RSUD]` (confirms KPwBI).
+- **Adding single beams later** `[VERIFIED RSUD 2026-11-28]` (96 added): `ElementTransformUtils.CopyElement(document, templateId, XYZ.Zero)` from a beam on the same level, then set curve, type, reference level (`INSTANCE_REFERENCE_LEVEL_PARAM`), end offsets, Mark, Comments. More reliable through the bridge than creating framing from scratch. Check the reference level afterwards: 7 fifth-floor beams were found on the first-floor level.
 - **Move or trim** a beam: `((LocationCurve)el.Location).Curve = Line.CreateBound(a, b)` `[VERIFIED RSUD]`. **Warning: setting the curve resets `STRUCTURAL_BEAM_END0/1_ELEVATION` to 0** `[VERIFIED RSUD]` (10 beams dropped 50 mm on RSUD). Read both end offsets *before* the edit and write them back after it.
 - **Curved beams:** `document.Create.NewFamilyInstance(arc, symbol, level, StructuralType.Beam)` with an `Arc` works for a concrete rectangular family `[VERIFIED RSUD]` (3 curved S1 300x600 edge beams). Centreline radius = slab outline radius ± half the beam width (− for a convex corner, + for a concave one). Straight beams running past the arc are trimmed at the arc beam's centreline circle.
 - **"Beam or Brace is slightly off axis"** comes from 2–7 mm endpoint drift: snap the endpoints orthogonal (average the shared coordinate), then restore the end offsets (4 warnings → 0) `[VERIFIED RSUD]`.
@@ -127,7 +134,7 @@ return b.Id.ToString();
 - Sloped members (knee braces): `StructuralType.Beam` with sloped ends, not Brace `[IMPORTED KPwBI]`.
 - Marks `[IMPORTED KPwBI]`: concrete `BLn-W/E/T-nnn`, `BLA-*`, `BLD-*`; steel `BSL1/BSL2/BSM/BSA-nnn` (RSUD used `ST-BM-L01-nnn`). Comments: drawing mark, sheet/page, provenance, `LOW CONFIDENCE`, `CANTILEVER`, and every clean-up action appended.
 - Order: columns first, then primary beams, then secondaries.
-- **Re-runnable:** read the Marks already on the level first and skip those rows (`revit-api-and-automation.md` §5). After a timeout, re-run the same batch: only the missing beams are placed. Then `scripts/revit/find_duplicates.cs`.
+- **Re-runnable:** read the Marks already on the level first and skip those rows (`revit-bridge.md` §7). After a timeout, re-run the same batch: only the missing beams are placed. Then `scripts/revit/find_duplicates.cs`.
 - **Speed:** copy all end points into plain arrays, do the maths there, then write only the changed beams. Nested loops of Revit API calls (e.g. `Line.Project`) time out; the array method handles 700 × 700 beams, and four floors, in one call under a second `[VERIFIED RSUD]`.
 - MCP alternative: `create_line_based_element` sets no justification, offsets, joins or marks: use the script above.
 
@@ -138,7 +145,7 @@ Some problems only appear once beams are in Revit: a support the table never had
 2. **Joins:** `AllowJoinAtEnd` at ends inside a column, `DisallowJoinAtEnd` elsewhere; disallow **before** changing any curve, or Revit may raise "Can't keep elements joined" `[VERIFIED RSUD]` / `[EXPERIMENTAL RSUD]`.
 3. **Repair only the beams the audit lists**, with the same rules as B2b steps 3–6 (and write the end offsets back after every curve edit), editing in place: `((LocationCurve)el.Location).Curve = Line.CreateBound(a, b)` `[VERIFIED RSUD]`. Copy end points into arrays, do the maths, write only the changed beams.
 4. **After every geometry change, re-scan** free ends with a ±400 mm search, forward **or** backward (a moved girder left 11 beams 274 mm short on RSUD), then an overlap scan, trimming overlaps to the common point `[VERIFIED RSUD]`.
-5. If a modal dialog appears, the call looks like a timeout: the user dismisses it (Unjoin / OK, never Delete); count what committed before retrying (`revit-api-and-automation.md` §4).
+5. If a modal dialog appears, the call looks like a timeout: the user dismisses it (Unjoin / OK, never Delete); count what committed before retrying (`revit-bridge.md` §5).
 6. **Re-audit.** The floor is done at zero, or at a short list the user accepts. Show the user the numbers and the list.
 
 **Select ends explicitly** `[VERIFIED RSUD]`: move ends by element id and end index, exclude ends at a column centre, then read back. "All beam ends at the old point" also moved 12 unrelated girder ends on RSUD.
@@ -156,6 +163,17 @@ Report per floor `[VERIFIED RSUD]` (script); targets `[EXPERIMENTAL RSUD]`:
 - **End offsets ≠ the expected offset for that beam's SFL zone** (SFL of the zone at the beam, minus the level elevation; zones from the project log level table; a beam on a zone boundary takes the higher SFL, B2a.6), except drawn steps and upstands. One standard per floor is wrong when the floor has several SFL zones (wet areas, terraces). This check catches beams reset by a curve edit or placed at the wrong level (RSUD: one beam at offset −18000, invisible in plan, "floating" in 3D) `[VERIFIED RSUD]`;
 - **Cantilever (OV/Sov) tips without an edge beam closing the row** (target 0: a free tip means a missing edge beam) `[VERIFIED RSUD]`;
 - **Count of `LOW CONFIDENCE` beams.**
+
+**Three checks against the drawing** `[VERIFIED RSUD 2026-11-27]` (thresholds `[EXPERIMENTAL RSUD]`). Run per level after placing **and again after any batch move**. The audit is not done until tag check and reverse check are zero or a short list the user accepts. Inputs: the sheet's `cal.json` and a beam export (`scripts/revit/export_elements.cs`, format in `revit-bridge.md` §7).
+| Check | Command | Finds | RSUD thresholds |
+|---|---|---|---|
+| Tag check | `beam_checks.py tag-check FILE PAGE --cal cal.json --beams beams.txt` | type ≠ tag (`MISMATCH`), one beam under two tags (`TWO_TAGS`: split), tag with no beam (`NO_BEAM`) | tag within 1000 mm sideways, ±150 mm along |
+| Edge test | `beam_checks.py edge-test …` | beams with no drawn face lines under them ("nothing drawn here"), sideways offset of the drawn pair | faces within 35 mm, coverage ≥ 75 %, shift search ±450 mm |
+| Reverse check | `beam_checks.py reverse …` | drawn face pairs with no model beam: missed spans | pairs 110–470 mm wide, longer than 1.5 m |
+- **Edge-test offsets all to one side = the calibration is wrong, not the beams** (`grids-and-levels.md` §5). Fix the calibration first.
+- **Level vs z:** every beam's reference level must match its height (z within the storey of its level); lists beams created on the wrong level.
+- What these found on RSUD: wrong types next to a neighbouring tag, beams merged across a tag change, dozens of missed spans and stubs, 7 beams on the wrong level, one lift-core corner mis-measured, a row of stubs doubling the real beams.
+- After an addendum: `beam_checks.py tag-diff --old … --new …` lists tags that changed between the two sheets (`workflows/revision-workflow.md`).
 
 Also:
 - Count per mark/type vs the schedule/plan.
@@ -187,6 +205,11 @@ RSUD final numbers for reference: duplicate marks 0, overlaps 0, non-cantilever 
 | Eave beams 950 mm high | Misread end-on section label | Trace leaders | [IMPORTED KPwBI] |
 | Beam not at drawn size | Nearest size substituted silently | Exact type (A5) or LOW CONFIDENCE + user OK | [IMPORTED KPwBI] |
 | A deeper beam's end face shows below a shallower one at a T | Real geometry | Accept | [VERIFIED RSUD] |
+| Beam has the neighbouring beam's type | Type inferred from drawn width, or tag assigned by distance only | Type from the tag in the beam's direction (B2a.0); tag check | [VERIFIED RSUD 2026-11-27] |
+| One beam where the plan shows two sizes | Run merged across a tag change | Split at the tag change; tag check `TWO_TAGS` | [VERIFIED RSUD 2026-11-27] |
+| Drawn span with no beam / stub doubling a real beam | Extraction missed a face pair, or read a hatch as a beam | Reverse check and edge test (B6) | [VERIFIED RSUD 2026-11-27] |
+| Beam appears on the wrong storey | Created or copied with another level as reference | Level vs z audit; set `INSTANCE_REFERENCE_LEVEL_PARAM`, then offsets | [VERIFIED RSUD 2026-11-28] |
+| Every beam on a sheet is 50–100 mm off the same way | Sheet calibrated from grid lines | Calibrate from bubbles, then batch correction (workflow "Batch geometry correction") | [VERIFIED RSUD 2026-11-27] |
 
 ## Related
-`building-logic.md`, `columns.md`, `slabs.md`, `roof-framing.md`, `drawing-interpretation.md`, `revit-families.md`, `model-validation.md`, `assets/field-reports/2026-11-23-rsud-cakung-beam-cleanliness.md`.
+`building-logic.md`, `columns.md`, `slabs.md`, `roof-framing.md`, `drawing-interpretation.md`, `revit-families.md`, `model-validation.md`, `assets/field-reports/2026-11-23-rsud-cakung-beam-cleanliness.md`, `assets/field-reports/2026-12-02-rsud-cakung-calibration-tags-addendum.md`.

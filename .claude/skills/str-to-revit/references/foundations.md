@@ -21,6 +21,8 @@ Type/mark, plan size and position, top and bottom levels (often missing), pile t
 
 **Lift pits: follow the drawings.** Often the pile caps under a lift pit sit at the pit underside, with the piles lowered and the columns extended down (RSUD: −1900; there the user applied it as building logic) `[VERIFIED RSUD]`. But **if the drawings do not show it, do not model it that way**: use the drawn cap level and, if the pit seems to clash with it, log a question with sheet and page instead of moving anything (user rule, 2026-11-25).
 
+**Lift sheets: four things to read** `[VERIFIED RSUD 2026-11-28]` (modelled from the addendum lift sheets; RSUD conventions are defaults, the drawings decide): (a) the pit level; (b) a **separator ring beam at mid-storey** on the shaft walls; (c) a **steel divider beam between two cars** at each floor and at mid-storey; (d) floor ring-beam sizes, which may conflict with the floor plans (RSUD: plans kept, conflict logged; ask on another project). Place the rings on the **shaft wall line taken from the model's shaft openings**, not from the sheet's grid names: lift sheets can use grids and levels that do not exist in the building (`workflows/revision-workflow.md` step 4).
+
 ## 5. Revit procedure
 1. **Company convention: DirectShape in category Structural Foundations** `[IMPORTED KPwBI]`. Native option (Isolated/Wall Foundation, Foundation Slab families, `NewFamilyInstance` with `StructuralType.Footing`) `[THEORY]` — prefer native families where the project provides them; ask.
 2. Two groups per foundation: `PONDASI <type> <grid> - PILE CAP` and `... - TIANG BOR`; marks `PC-<type>-<grid>`, `TB-<type>-x/y` `[IMPORTED KPwBI]`.

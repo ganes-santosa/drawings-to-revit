@@ -20,6 +20,7 @@ How to read, cross-reference and extract data from structural drawings *before* 
 | Schedules | Size/type per mark | Positions |
 | Reinforcement drawings | Bar marks, spacing, cover | Concrete outline (use plan) |
 | General notes | Concrete grade, cover, global rules, "typical unless noted" | — |
+| Renders, perspectives | **Nothing** (intent only). They may be machine-made: bay and column counts did not match the plans on RSUD `[VERIFIED RSUD 2026-11-28]` | Every measurement and count |
 
 Rule: **a single drawing is never the complete source.** Position from plan, size from schedule/detail, height from section — and check them against each other.
 
@@ -44,12 +45,14 @@ Sheet-title words: `Denah` = plan, `Potongan` = section, `Detail`, `Eksisting` =
 5. Build the cross-reference map: plan view → sections (section markers) → details (detail bubbles) → schedules (marks).
 6. Produce the **conflict / missing-information (RFI) list** before modelling. Template: `assets/examples/rfi-log-template.md`.
 
-## 4. PDF tooling `[IMPORTED container 2026-11-20]` (poppler + pdfplumber 0.11 present)
+## 4. PDF tooling (scripts run on pdfplumber **or** PyMuPDF through `scripts/pdfio.py`, self-tested on both 2026-12-02)
 - `pdftoppm -f N -l N -r 300 -png in.pdf out` — crops to read visually. ~400 dpi for labels, 500–900 dpi for overlays.
 - `pdftotext -layout|-raw|-bbox` — text, sheet codes, tags. `-bbox` gives word positions.
 - `pdfplumber` — vector `lines`, `rects`, `curves`, with `linewidth`/`stroking_color`/dash info. `[IMPORTED KPwBI]` an SVG conversion route dropped thin dashed and arc linework that pdfplumber kept.
-- **Calibration is mandatory before any measurement:** `scripts/pdf_calibrate.py` (piecewise grid-to-grid; see `grids-and-levels.md` §5).
-- `[LIMIT]` Vector text/labels are often outlined glyphs: tools return nothing. Read them visually at high dpi and re-check critical ones.
+- **Calibration is mandatory before any measurement:** `scripts/pdf_calibrate.py bubbles` then `check`, per sheet, saved to `cal.json` (`grids-and-levels.md` §5). A sheet that fails the self-check is not measured. Reissued sheets shift on the page: calibrate each revision.
+- Script set: `beam_checks.py` (tags, tag check, edge test, reverse check), `columns_vs_drawing.py`, `plan_crop.py` (crop by plan mm with the model beams drawn on it: the picture to show the user), `glyph_labels.py`, `sheet_diff.py` (revisions), `find_schedules.py`. Each has `--selftest`.
+- **Rotated text comes out as single characters** `[VERIFIED RSUD 2026-11-27]`: group non-upright characters by column (x within 1.5 pt, consecutive in y within 3.5 pt); `beam_checks.py tags` does this.
+- `[LIMIT]` Vector text/labels are often outlined glyphs: tools return nothing. `glyph_labels.py find` clusters the strokes (one line width, gaps < 1.6 pt) into a numbered contact sheet to read by eye `[VERIFIED RSUD 2026-11-27]`; record which sheets needed it and re-check critical ones.
 - `[LIMIT]` Scanned/raster PDFs have no vectors: measurement accuracy is limited to pixel resolution; calibrate on dimension ticks and state reduced confidence.
 
 ## 5. Interpretation lessons (all `[IMPORTED KPwBI]` unless tagged)
@@ -111,6 +114,9 @@ KPwBI examples, all tagged `LOW CONFIDENCE` `[IMPORTED KPwBI]`:
 | Wrong member count vs table | Misidentified glyphs/tags | Cross-check counts against schedule |
 | Members in impossible places | Read a section cut as a plan element | Trace leaders; check cut direction |
 | Using demolished geometry | Skipped sheet-title status check | Classify every sheet in Phase 1 |
+| Every sheet self-consistent and still ±100 mm wrong | Calibrated from grid lines; checks used the same calibration | Bubble centres + self-check (`grids-and-levels.md` §5) `[VERIFIED RSUD 2026-11-27]` |
+| Sizes read from a sheet nobody can find in the text | Sizes printed as glyph outlines | `glyph_labels.py`; a later sheet with real tags wins `[VERIFIED RSUD 2026-11-27]` |
+| New sheet uses levels or grid names the building does not have | Addendum sheet drawn from another model state | Sanity test, map by size and arrangement, LOW CONFIDENCE (`workflows/revision-workflow.md` step 4) `[VERIFIED RSUD 2026-11-28]` |
 
 ## 8. Related
-`grids-and-levels.md`, `project-setup.md`, element files, `workflows/drawing-analysis-workflow.md`.
+`grids-and-levels.md`, `project-setup.md`, element files, `workflows/drawing-analysis-workflow.md`, `workflows/revision-workflow.md`.

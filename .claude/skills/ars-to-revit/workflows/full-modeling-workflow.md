@@ -6,15 +6,16 @@ Load each linked file **when its phase starts**. Keep a running project log (`as
 `workflows/drawing-analysis-workflow.md` + `references/drawing-interpretation.md`. Read the project log first if one exists. Exit: sheet map, schedule pages per element, level/height sources, RFI/conflict list. **Present the RFI list; resolve critical items before Phase 3.**
 
 ## Phase 2 — Project framework
-`references/project-setup.md` (+ `references/revit-api-and-automation.md` for the read-only probe). Exit: right document confirmed, units and conversion logged, levels (FFL/SFL) and grids verified, STR status known.
+`references/project-setup.md` (+ `references/revit-bridge.md` for the read-only probe and the active-document check). Project process first if the project has one. Exit: right document confirmed, units and conversion logged, levels (FFL/SFL) and grids verified, STR status known.
 
 ## Phase 3 — Modelling (dependency order, `references/building-logic.md` §6)
 1. Walls — `references/walls.md` (+ `types-and-materials.md`)
-2. Floors — `references/floors.md`
+2. Floors — `references/floors.md` (walls complete first; coverage gate per level)
 3. Door/window families — `references/openings-families.md`
 4. Door/window placement — `references/openings-placement.md`
 5. Ceilings — `references/ceilings.md`
 6. Roofs — `references/roofs.md`
+7. Facade glass (window strips, storefronts, skins) — `references/facade.md`, when the set has it; with the walls of the same face if the user works exterior first
 
 Each group runs `workflows/element-modeling-workflow.md`. Strategy statement first: which groups apply, which sheets feed each, the order, and the priority (exterior first was the KPwBI choice; ask per project) — show it to the user and agree the package order.
 
