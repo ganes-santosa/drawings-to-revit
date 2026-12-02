@@ -6,7 +6,7 @@ Load each linked file **when its phase starts**, not before. Keep a running proj
 Follow `workflows/drawing-analysis-workflow.md` (+ `references/drawing-interpretation.md`). Exit: sheet inventory, scale/units, cross-reference map, RFI/conflict list. **Present the RFI list to the user; resolve critical items before Phase 3.**
 
 ## Phase 2 — Project framework
-`references/project-setup.md`, `references/grids-and-levels.md`, `references/revit-api-and-automation.md` (probe). Exit: tool probe recorded, units & conversion logged, levels and grids created/verified, calibration residuals logged.
+`references/project-setup.md`, `references/grids-and-levels.md`, `references/revit-bridge.md` (probe, active document). Exit: tool probe recorded, units & conversion logged, levels and grids created/verified, calibration residuals logged.
 
 ## Phase 3 — Structural modelling (dependency order, adapt to the structure)
 1 foundations → 2 columns → 3 walls → 4 beams/framing → 5 slabs → 6 stairs → 7 reinforcement/connections (only if supported and requested).

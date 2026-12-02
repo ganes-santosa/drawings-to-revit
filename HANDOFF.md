@@ -1,13 +1,26 @@
 # HANDOFF — where we left off
 
-Last updated: 2026-11-25 (ARS: KPwBI catalogs, core door/window families) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
+Last updated: 2026-12-02 (RSUD improvement brief 1 integrated in both skills; see the section below) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
 - Git remote `origin` = `https://github.com/ganes-santosa/drawings-to-revit.git` (GitHub repo renamed from `str-to-revit` on 2026-11-25; the old address redirects).
 - Local folder: rename `D:\Outpost\Coding\str-to-revit` → `D:\Outpost\Coding\drawings-to-revit` is pending; it was blocked while a session had it open. The old `ars-to-revit` folder's `samples` junction points at the old path.
 
 ## Repo setup (2026-11-25)
 - `ars-to-revit` copied in byte-identical from `D:\Outpost\Coding\ars-to-revit` (commit 6dc17fe; its GitHub repo `ganes-santosa/ars-to-revit` and the local folder were left untouched). Whether to archive that repo is the user's call.
 - `shared/` holds the one original of: `find_schedules.py` (one engine, `--discipline str|ars`; both rankings regression-tested unchanged on DRC and KPwBI), `check_skill.py`, `pdf_calibrate.py`, `scripts/revit/find_duplicates.cs`, the RFI template and **one project log template for both disciplines**. `tools/sync_shared.py` copies them into both skills; `--check` verifies and runs both checkers.
-- Candidates to share next (need a careful content merge, not a copy): the Revit bridge behaviour in both `revit-api-and-automation.md`, units/coordinates/levels in both `project-setup.md`, modal-dialog rows in both `troubleshooting.md`.
+- Done 2026-12-02: the Revit bridge behaviour of both skills is merged into `shared/references/revit-bridge.md`. Candidates to share next (need a careful content merge, not a copy): units/coordinates/levels in both `project-setup.md`, modal-dialog rows in both `troubleshooting.md`.
+
+## RSUD improvement briefs (2026-12-02, cloud session, branch `claude/project-thread-66wt6o`, one pull request)
+The RSUD Cakung modelling agent handed over two briefs. The user asked to integrate them one by one, committed separately in one pull request (the user's go-ahead to commit and push to that branch).
+
+**Brief 1 (structure + shared + facade), integrated:**
+- Shared tools, all self-tested on pdfplumber and PyMuPDF (`--selftest`): `pdfio.py`, `pdf_calibrate.py` (bubbles / check / cal.json), `beam_checks.py` (tags, tag check, edge test, reverse check, tag diff), `sheet_diff.py`, `plan_crop.py`, `glyph_labels.py`; STR `columns_vs_drawing.py`.
+- Revit scripts adapted from the tested RSUD originals (`[VERIFIED RSUD <date>]`, run by that agent): `export_view.cs`, `view_pick_rays.cs`, `ray_first_hit.cs`, STR `attach_top_columns.cs`, ARS `host_to_glass_plane.cs`. New and **not run**: `export_elements.cs`, ARS `audit_coverage.cs`, the framing / floor / opening / end-gap parts of ARS `audit_facade.cs`.
+- New shared `references/revit-bridge.md`, `workflows/revision-workflow.md` (route `revise` in both skills), `assets/examples/addendum-review-template.md`; project log template extended.
+- STR: tags decide the type (SKILL rule 13, `beams.md`), bubble calibration (`grids-and-levels.md` §5), column tops and column cross-check (`columns.md` B5c/B5d), batch geometry correction (workflow B5c), lift sheets, validation checks 24–30, planted-fault tests.
+- ARS: new route `facade` + `facade.md` (curtain walls un-parked), `roofs.md` §C glazed roofs and §D RFI cover, cover check, elevation conflict rules, evidence picture.
+- Evidence: field reports in both skills' `assets/field-reports/2026-12-02-…`. The RSUD scripts themselves are on the user's PC in `D:\Outpost\Coding\exports\skill-scripts-2026-12-02\` (not in the repo: hard-coded to the project).
+- **Nothing was run in Revit in this session.** First things to run on a scratch model: `export_elements.cs` (then feed the Python checks), `audit_facade.cs`, `audit_coverage.cs`, and the planted faults in STR `assets/examples/live-test-plan.md`.
+- Overlaps between the two briefs, handled once: bridge behaviour (one shared file), calibration (bubble circle centres + self-check; grid lines only as fallback), "coverage" means two checks (cover above rooms here; floor coverage of the slab in brief 2), facade glass (here) vs envelope walls (brief 2), `plan_crop.py` serves both.
 
 ---
 
@@ -16,7 +29,7 @@ Last updated: 2026-11-25 (ARS: KPwBI catalogs, core door/window families) · Rep
 
 ### What exists
 - v1.1.0 + unreleased work: orchestrator `SKILL.md`, 15 reference files, 4 workflows, scripts, templates. Details: its `DEVLOG.md`.
-- Routes: `full, analyze, setup, grids, columns, beams, slabs, foundations, roof (alias framing), families, api, review, troubleshoot, learn, help`. Removed to stay focused (2026-11-23): walls, stairs, reinforcement, connections, views; recoverable from tag `v1.1.0`.
+- Routes: `full, analyze, setup, grids, columns, beams, slabs, foundations, roof (alias framing), families, api, revise, review, troubleshoot, learn, help`. Removed to stay focused (2026-11-23): walls, stairs, reinforcement, connections, views; recoverable from tag `v1.1.0`.
 - Core element procedure (`workflows/element-modeling-workflow.md`): Stage A types → Stage B placement → Stage C close-out.
 - "Nothing floats" rule + `references/building-logic.md` (incl. §7 changes ripple) + read-only Revit scripts `check_connectivity.cs` (height-aware), `find_duplicates.cs` (shared), `audit_columns.cs`, `audit_roof.cs`.
 - Review fixes 2026-11-25: re-runnable batches, rule 5 allows only rule-based snaps, offsets per SFL zone, columns clean table (B3b) + audit (B5b), project log folder.
@@ -26,7 +39,8 @@ Last updated: 2026-11-25 (ARS: KPwBI catalogs, core door/window families) · Rep
 ### What is proven vs not
 - **Verified here:** skill syntax, `find_schedules.py` on real sets (columns 4/4 sets, roof sheets 5/5), Revit 2026 + family templates exist.
 - **Run in Revit by another agent (RSUD Cakung):** beam placement mechanics, connected ends, extension, merge, joints, flush snap, beam audit; slab outlines, clean-up, edge snapping, arcs, shafts, slab audit; steel roof frames (arch and mono-pitch, families from templates, groups), roof-support checks, continuous shafts.
-- **Never run in Revit:** columns, foundations, roof, type creation, and all repo scripts.
+- **Run in Revit by the RSUD agent, 2026-11-26..30:** column-top attachment, tag / edge / reverse checks against exports, batch moves of 562 beams and 147 slabs, ray picking.
+- **Never run in Revit:** foundations, type creation, and the repo's own scripts (`check_connectivity.cs`, `audit_columns.cs`, `audit_roof.cs`, `find_duplicates.cs`, `export_elements.cs`).
 
 ### Next steps (in order)
 1. **Live tests in Revit** on a scratch model the user prepares: `assets/examples/live-test-plan.md` tests 1–6. Use the read-only probe, not `say_hello`.
@@ -43,7 +57,7 @@ Last updated: 2026-11-25 (ARS: KPwBI catalogs, core door/window families) · Rep
 
 ### What exists
 - v0.1.0: `SKILL.md` (rules, 15 routes, preferences), 14 references + template, 4 workflows, scripts (shared ones), assets (project log / RFI / type catalog templates, empty `field-reports/`, `legacy/`). Details: its `DEVLOG.md`.
-- **Focus:** setup, walls, floors, ceilings, roofs, `openings-create` (door/window families from the schedule), `openings-place` (placement), `openings` = both in order.
+- **Focus:** setup, walls, floors, ceilings, roofs, `openings-create` (door/window families from the schedule), `openings-place` (placement), `openings` = both in order, `facade` (curtain walls, 2026-12-02), `revise`.
 - Legacy KPwBI architectural skill archived byte-identical + item map (`assets/legacy/README.md`); content tagged `[IMPORTED KPwBI-ARS]`.
 
 ### KPwBI catalogs (2026-11-25, no Revit)
@@ -58,15 +72,15 @@ Last updated: 2026-11-25 (ARS: KPwBI catalogs, core door/window families) · Rep
 
 ### What is proven vs not
 - **Verified:** skill syntax; `check_skill.py`; `find_schedules.py` on KPwBI; family creation from templates, type creation and door/window placement with cut checks (above); `say_hello` blocks on its modal dialog.
-- **Never run:** walls, floors, ceilings, roofs in Revit; `pdf_calibrate.py` (pdfplumber missing).
+- **Never run here:** walls, floors, ceilings, roofs in Revit; `pdf_calibrate.py` on a real sheet (self-test only). Facade rules and `host_to_glass_plane.cs` were run on RSUD by the modelling agent.
 
 ### Next steps (in order)
 1. Decisions waiting on the user: finishes as wall layers vs separate walls; B-150 / C thickness (RFI-W01/W02); lobby glazing (D57/D58/D60), GP partitions, AW29 as curtain walls?; screens K01/J01/J02 parked?
 2. Support the next edge cases one at a time (A5c), each with the same build → flex → place → check cycle; run the remaining door sweep cases in short calls.
-3. Add an "Improvised door/window types" line to `shared/assets/examples/project-log-template.md` once the other session's edits there are committed.
+3. Done 2026-12-02: "Improvised door/window types" line added to the shared project log template.
 4. KPwBI: read sills/heights from elevations and sections (RFI-W10, RFI-D05) and the floor/ceiling finish plans; then a second set (Tower 4 ITS or Bandara).
 5. **Revit pilots** for walls, floors, ceilings, roofs on a scratch model the user opens for this work.
-6. Install pdfplumber (ask) or port `pdf_calibrate.py` to PyMuPDF (in `shared/`).
+6. Done 2026-12-02: `pdf_calibrate.py` runs on PyMuPDF or pdfplumber (`pdfio.py`). Try it on a KPwBI plan: `python shared/scripts/pdf_calibrate.py bubbles <pdf> <page>`.
 7. Write and test `scripts/revit/check_building_logic.cs` (inserts hosted/cutting/within length, wall gaps, floors outside walls).
 8. The installed plugin skill `architectural-drawings-to-revit` overlaps: ask the user to disable it once `ars-to-revit` is trusted.
 

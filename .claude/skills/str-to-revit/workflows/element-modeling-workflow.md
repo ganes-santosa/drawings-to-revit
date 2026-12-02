@@ -13,7 +13,7 @@ Stage C  CLOSE-OUT  log, learn, report
 
 ## Stage 0 — Scope and prerequisites
 1. **Scope** from the task text: which element, levels, zones, marks. Confirm existing / demolished / new status of the sheets involved.
-2. **Prerequisites exist in Revit:** levels, grids, units and the coordinate conversion (else run `setup`). Check the connection with the read-only probe (`revit-api-and-automation.md` §3) or `get_current_view_info`, never `say_hello` (its modal dialog blocks the API, seen 2026-11-24 in the architecture skill `[IMPORTED ARS]`). If Revit is not connected, stop and tell the user.
+2. **Prerequisites exist in Revit:** levels, grids, units and the coordinate conversion (else run `setup`). Check the connection with the read-only probe (`revit-bridge.md` §2) or `get_current_view_info`, never `say_hello` (its modal dialog blocks the API, seen 2026-11-24 in the architecture skill `[IMPORTED ARS]`). If Revit is not connected, stop and tell the user.
 3. **Read** the element reference and `references/building-logic.md`.
 4. **Read the project modelling decisions** from the project log (beam segmentation, slab segmentation, column stacks). If they are missing, ask them now (`project-setup.md` §3 step 5b) before Stage B.
 
@@ -106,17 +106,28 @@ Place **one** typical instance. Read back: location (mm), level, offsets, type, 
 - **Supports first:** foundations/columns → primary beams → secondary beams → slabs; roof columns → rafters/trusses → purlins.
 - Every instance gets its Mark and Comments (sheet, drawing mark, provenance, `LOW CONFIDENCE`, `CANTILEVER`).
 - try/catch per instance; return `id | mark | result`.
-- **Re-runnable:** skip rows whose Mark already exists (`revit-api-and-automation.md` §5). After a timeout or modal dialog, count what committed, then re-run the same batch; run `scripts/revit/find_duplicates.cs`.
+- **Re-runnable:** skip rows whose Mark already exists (`revit-bridge.md` §7). After a timeout or modal dialog, count what committed, then re-run the same batch; run `scripts/revit/find_duplicates.cs`.
 - **Log after every block:** element ids, Marks, counts, tags and group sizes in the project log. After a crash or power cut, compare the reopened file with the log element by element, re-apply only the missing blocks, and compare with the last audit's counts `[VERIFIED RSUD]`.
 
 ### B5b. Audit and repair (columns, beams and slabs: required)
-Columns: `find_duplicates.cs`, `audit_columns.cs`, `check_connectivity.cs` (`columns.md` B5b).
+Columns: `find_duplicates.cs`, `audit_columns.cs`, `check_connectivity.cs` (`columns.md` B5b); against the plan and table `columns_vs_drawing.py` (B5d); after the slabs exist, tops of top-of-stack columns attached to the slab (B5c).
 
 Slabs: the 12-check slab audit on every level after every change; classify beams sticking out before fixing; re-compute dak on the levels below (`slabs.md` B5b, B6).
 
-Beams: after each floor is placed, audit it and repair only what the audit lists (`beams.md` B5b). If the table was cleaned well (B2b), this pass should find little.
+Beams: after each floor is placed, audit it and repair only what the audit lists (`beams.md` B5b). If the table was cleaned well (B2b), this pass should find little. Then the three drawing checks (tag check, edge test, reverse check: `beams.md` B6), again after any batch move.
 
 Any repair that moves, resizes or re-heights an element: re-check what rests on it (`building-logic.md` §7) before closing the floor.
+
+### B5c. Batch geometry correction `[VERIFIED RSUD 2026-11-27]` (562 beams, then 147 slabs)
+When a calibration fix or a drawing revision moves many elements at once:
+1. **Export** the element set to a file in the fixed format (`scripts/revit/export_elements.cs`, `revit-bridge.md` §7). Keep it as the before file (`beams_before_<change>.txt`).
+2. **Compute the moves outside Revit;** write a moves file: `id | end index | new x | new y | reason`.
+3. **Show the user the size of the change and ask** (count, largest move, a `plan_crop.py` picture of a typical case). This is a bulk change (SKILL.md §3.9).
+4. **Apply in chunks** that read the file with `File.ReadAllLines`; never inline large data in a script. One level per call.
+5. After `LocationCurve.Curve = …` on a beam, **write the end offsets back** (`STRUCTURAL_BEAM_END0/1_ELEVATION`): setting the curve resets them.
+6. **Ripple** (`building-logic.md` §7): slabs resting on moved beams. Floor sketches cannot be edited through the bridge: build a new floor with `Floor.Create(document, loops, typeId, levelId)`, copy offset, structural flag, Mark and Comments, delete the old one. Beam joins come back by themselves. **Element ids change:** re-run column-top attachment and update the log.
+7. Overlapping slabs after a rebuild: cut with `BooleanOperationsUtils` (difference with a cutter extruded from the other slab's top face), or leave a 20 mm notch where the overlap has zero volume `[EXPERIMENTAL RSUD]`.
+8. **Re-run every audit** for the classes touched (B5b, B6, the three drawing checks) and report before / after numbers.
 
 ### B6. Verify the placement — GATE
 1. Connectivity: `scripts/revit/check_connectivity.cs` → 0 unexplained floating ends / unsupported columns.

@@ -1,7 +1,7 @@
 # Drawing interpretation — reading architectural sets, finding sheets, calibrating, measuring
 
 > Legend: `[VERIFIED src]` `[IMPORTED KPwBI-ARS]` `[IMPORTED STR]` `[EXPERIMENTAL]` `[THEORY]` `[LIMIT]` `[OPEN]` (SKILL.md §8).
-> Last reviewed: 2026-11-24 · Real sets looked at: KPwBI DIY (Part1–4), RSUD Cakung ARSITEKTUR, Hunver OIKN 390B.
+> Last reviewed: 2026-12-02 (calibration from bubbles, elevation conflicts, evidence picture: RSUD field report) · Real sets looked at: KPwBI DIY (Part1–4), RSUD Cakung ARSITEKTUR, Hunver OIKN 390B.
 
 ## 1. Scope
 How to read an architectural DED set: which sheet answers which question, how to find sheets and schedules, how to calibrate and measure. Element-specific reading rules live in each element file §A1/§B1.
@@ -18,7 +18,7 @@ How to read an architectural DED set: which sheet answers which question, how to
 | Keyplan pintu / jendela | where each door/window code sits (KPwBI A-80xx, 1:400 with leaders; some leaders end ambiguously: check against the elevation) |
 | Schedule pintu / jendela | code, W × H, sill, frame, leaf/panel, hardware, glazing (KPwBI A-81xx) |
 | Bongkaran / Eksisting | renovation: what stays and what goes. Read before modelling a renovation element |
-| Gambar 3D / render | design intent (recessed vs projecting, which faces are stone vs paint); used to correct misreadings |
+| Gambar 3D / render | design intent only (recessed vs projecting, which faces are stone vs paint). **No authority for counts or sizes:** renders may be machine-made; bay and column counts did not match the plans on RSUD `[VERIFIED RSUD 2026-11-28]`. Never measure them |
 | STR sheets / STR link | alignment reference for columns and anything structural-adjacent |
 
 ## 3. Finding sheets and schedules
@@ -34,7 +34,9 @@ How to read an architectural DED set: which sheet answers which question, how to
 - Build a page map per PDF once and keep it in the project log.
 
 ## 4. Calibration and measuring
-- **Never one global scale.** Read the vector grid lines and map **piecewise grid to grid, per sheet, per axis**; verify on every grid line before measuring. A 0.04 % scale error plus a 1 pt origin error shifted a roof by 112 mm `[IMPORTED KPwBI-ARS]`. `scripts/pdf_calibrate.py` does this (needs `pdfplumber`, **not installed on this machine** `[VERIFIED 2026-11-24]`; script copied from the STR skill, not yet run here `[IMPORTED STR]`).
+- **Per sheet, from the grid bubble circles, named from the dimension chain, then self-checked** `[VERIFIED RSUD 2026-11-27]` (`[IMPORTED STR]` for architectural sheets): `python ${CLAUDE_SKILL_DIR}/scripts/pdf_calibrate.py bubbles FILE PAGE --xmm … --ymm … --save cal.json`, then `check` (all bubbles in the other rows and columns within 1 pt; a known element within 20 mm). Piecewise per bay, per axis; never one global scale (a 0.04 % scale error plus a 1 pt origin error shifted a roof by 112 mm `[IMPORTED KPwBI-ARS]`). The scripts run on pdfplumber **or** PyMuPDF (`scripts/pdfio.py`).
+- **What the three projects say together:** grid *lines* were ±100 mm off per sheet on RSUD structural plans (dashed, doubled by section lines) and the error went unnoticed because every check used the same calibration; bubble *text* positions were off x +11 / y −118 mm on one KPwBI building; bubble **circle centres** with the self-check were right on RSUD. So: circle centres first, grid lines only as a fallback (`pdf_calibrate.py lines`, say so in the log), and **no calibration is trusted until an independent reference confirms it**. One RSUD architectural floor sheet calibrated from grid lines closed within 74 mm on its far row: usable for zoning, not for wall positions.
+- **Reissued sheets move on the page** (RSUD addendum: 6.6 mm): calibrate every revision separately. **Model grids are not the reference** (RSUD: 15–25 mm off the dimension chain): log the difference, do not snap to them.
 - **Check the calibration on a known element** (a column or a dimensioned wall). Bubble-derived calibration was off x +11 / y −118 mm on one KPwBI building, found by checking columns `[IMPORTED KPwBI-ARS]`.
 - Cross-check scale with section level lines (e.g. 5500 floor to floor) and printed dimensions.
 - Sheets of the same set can be shifted against each other: calibrate every sheet on its own grid `[IMPORTED STR]`.
@@ -48,10 +50,18 @@ How to read an architectural DED set: which sheet answers which question, how to
 - **Apply user corrections exactly** and record them (a band height corrected by the user to +5.90..+7.22) `[IMPORTED KPwBI-ARS]`.
 - **Elevation overlay check** for opening positions: render the elevation at known dpi, derive px ↔ mm from two grid lines, draw ticks at the placed positions, compare `[IMPORTED KPwBI-ARS]`.
 - Codes in the drawing but not in the schedule are still modelled, flagged LOW `[IMPORTED KPwBI-ARS]`.
-- When the user points at something: re-read that exact area at high dpi before answering `[IMPORTED STR]`.
+- When the user points at something: re-read that exact area at high dpi before answering `[IMPORTED STR]`; screenshot with nothing selected: `revit-bridge.md` §8.
+
+### Elevations against plans and sections `[VERIFIED RSUD 2026-11-30]`
+- **An elevation element with nothing behind it on any plan, section or structural sheet is not modelled:** it is a question with an evidence picture (RSUD: glass from +19 to +26 over a roof, drawn on two elevations only).
+- **Check one known level and one known edge on every elevation before reading heights.** Elevations can carry a datum offset (RSUD: level ticks 0.9 m below the true base) and a plan shift (2.2–2.4 m).
+- **A title scale can be wrong** (sheet says 1:100, drawn 1:400): derive the scale from a printed dimension or two grids.
+- **A band on an elevation in front of an open terrace** is a free-standing screen or parapet on the terrace edge. Look for structural columns that carry nothing on that line: on RSUD the STR group of such columns (`KOLOM TERGAMBAR TANPA BEBAN`) matched the screen line exactly. Cross-check such STR groups when ARS finds an unexplained facade band.
+- **Evidence picture for a user decision:** one image with the plan crop (line highlighted; `scripts/plan_crop.py` crops by plan mm with ruler labels), the elevation crop and the conflicting sheet, each captioned with sheet number and what it shows; then 2–3 options, recommended first. Decisions came back in one message.
+- After an addendum: `workflows/revision-workflow.md` (list first, change nothing).
 
 ## Failure cases
 See `troubleshooting.md` (rows tagged drawings).
 
 ## Related
-`project-setup.md` (levels, grids), element files §A1/§B1, `workflows/drawing-analysis-workflow.md`.
+`project-setup.md` (levels, grids), element files §A1/§B1, `workflows/drawing-analysis-workflow.md`, `workflows/revision-workflow.md`, `facade.md`.

@@ -224,7 +224,7 @@ return m.Id + " | " + Math.Round(((LocationCurve)m.Location).Curve.GetEndPoint(0
 - **Marks:** `RF-<frame>@<grid>-<role><nn>` (trusses: B4a) (TC top chord, BC bottom chord, W web, P post, R rafter, PU purlin, RB ring beam, K stub column); follow the project's pattern if it has one. Comments: drawing tag and profile, sheet/page, provenance, `LOW CONFIDENCE`, `CANTILEVER`.
 - **Order:** supports (stub columns, columns) → trusses (B4a) or rafters / chords and webs (B4b) → ring and edge beams → purlins → rods (if modelled).
 - **One model group per roof** `[VERIFIED RSUD]`: e.g. `RANGKA ATAP UTAMA (E-G/4-7)` (299 members), `RANGKA ATAP AULA` (92); Marks `RA-U-*`, `RA-A-*`, with a type code for rods (`RA-U-TS-LL-SS` = sag rod, line LL, segment SS). To rebuild a group: delete the members, recreate them, then `NewGroup` again. Moving or changing a group raises a modal warning that blocks the API.
-- **Re-runnable:** skip rows whose Mark already exists (`revit-api-and-automation.md` §5).
+- **Re-runnable:** skip rows whose Mark already exists (`revit-bridge.md` §7).
 - One frame or one roof zone per call; scripts ≲ 4k characters.
 
 ### B5b. Audit and repair after placing `[THEORY]`

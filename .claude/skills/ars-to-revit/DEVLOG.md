@@ -2,6 +2,15 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-02 — RSUD improvement brief 1: facade glass, glazed roofs, cover check, shared bridge (unreleased)
+- Source: brief from the RSUD Cakung structure chat (sessions 11-26..30), kept in `assets/field-reports/2026-12-02-rsud-cakung-facade-skylight.md`. `[VERIFIED RSUD <date>]` = run by that agent, not here; thresholds `[EXPERIMENTAL RSUD]`.
+- **New route `facade`** (`curtainwall`, `glazing`, `fasad`) + `references/facade.md`: three situations, ten rules (one plane, clear columns / beams / slab edges, opening behind the glass, host moves do not move glass, corners), procedure, audit and fix. Curtain walls leave the parked list (the user asked for this through the brief); cladding and niches stay parked.
+- Scripts: `scripts/revit/audit_facade.cs` (RSUD `cw_audit.cs` plus framing, floor edges, opening and end-gap tests: those additions `[THEORY]`), `host_to_glass_plane.cs` `[VERIFIED RSUD 2026-11-30]`, `audit_coverage.cs` `[THEORY]`.
+- `roofs.md` §C glazed roofs and skylights (framing ownership, flat-panel trap, gables), §D RFI cover convention; `walls.md` audit lines; `building-logic.md` §5 clearance numbers; `model-validation.md` checks 15–19 and the "name the categories tested" rule; `drawing-interpretation.md` calibration from bubbles (reconciles KPwBI and RSUD evidence), elevation conflicts, evidence picture.
+- **New route `revise`** with the shared `workflows/revision-workflow.md`, `scripts/sheet_diff.py`, addendum review template.
+- **Bridge:** `references/revit-bridge.md` (shared, merged from both skills); this skill's `revit-api-and-automation.md` keeps the environment record and architecture notes. Shared scripts: `pdfio.py` (pdfplumber or PyMuPDF: `pdf_calibrate.py` now runs on the dev PC), `plan_crop.py`, `beam_checks.py`, `glyph_labels.py`, `export_view.cs`, `view_pick_rays.cs`, `ray_first_hit.cs`, `export_elements.cs`.
+- SKILL.md: project process hook, timeout rule, "clean" definition, reporting rules, RSUD status tag. Project log template: facade decisions, improvised door/window types, undrawn elements added on instruction, framing ownership.
+- Not run in Revit in this session. Open: the facade audit's framing and floor parts, the all-rooms cover loop, curtain wall split at columns.
 
 ## 2026-11-25 — core door/window families KPW_Window + KPW_Door (user decision: fewer, reliable)
 - `openings-families.md` A5d: the two supported families, mapping rules, the run-time "improvise and flag" rule for edge cases, and the rules learnt (valid hidden parts, park hidden parts, set order, commit-based tests, short bridge calls, separate type/place calls). Scripts `family_window_core.cs`, `family_door_core.cs` (with guard formulas).

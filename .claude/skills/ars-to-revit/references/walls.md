@@ -5,7 +5,7 @@
 > Order of work: `workflows/element-modeling-workflow.md`. Hosting, joins, enclosure, heights: `building-logic.md`. Layers, materials, names: `types-and-materials.md`.
 
 ## 1. Scope
-Basic (layered) walls: interior and exterior, partitions, parapets. Not here: curtain walls, facade cladding/niches (parked, `assets/legacy/`), structural walls (STR skill).
+Basic (layered) walls: interior and exterior, partitions, parapets. Curtain walls (window strips, storefronts, skins) and the walls that host them: `facade.md`. Not here: facade cladding/niches (parked, `assets/legacy/`), structural walls (STR skill).
 
 ---
 
@@ -73,6 +73,9 @@ mark · type · start/end (mm, plan system) · location line (centre / finish fa
 
 ### B5b. Audit and repair `[THEORY]`
 Per level: wall end gaps/overlaps, unjoined ends, duplicates (same line, same type), walls not reaching their top, rooms that do not close (`create_room` test points or a room-boundary check), warnings delta.
+- **Exterior walls against the linked structure, per storey** `[VERIFIED RSUD 2026-11-30]` (rule; thresholds `[EXPERIMENTAL RSUD]`): the wall centre lies outside every structural face it passes by half the wall thickness + 3 mm. Test **columns, beams and slab edges** and report which were tested (`facade.md` rule 2).
+- **Wall plane vs the walls above and below:** list steps between storeys; a flush facade is a decision per face (`facade.md` rule 7).
+- A moved wall takes its cross walls, parapet and glass with it: nothing follows by itself unless it was joined (`facade.md` rules 4–6).
 
 ### B6. Verification
 Counts and lengths per type vs plan; thickness per type; base/top z vs section; join and enclosure audit at zero or an accepted list.
@@ -85,4 +88,4 @@ Counts and lengths per type vs plan; thickness per type; base/top z vs section; 
 | Inserts disappear | Host wall deleted | Capture insert data, re-place after | [IMPORTED KPwBI-ARS] |
 
 ## Related
-`building-logic.md`, `types-and-materials.md`, `openings-placement.md`, `floors.md`.
+`building-logic.md`, `types-and-materials.md`, `openings-placement.md`, `floors.md`, `facade.md`.

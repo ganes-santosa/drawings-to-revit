@@ -2,6 +2,17 @@
 
 Newest first. Record: structure changes, verified workflows, unresolved issues, lessons. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-02 — RSUD improvement brief 1: calibration, tags, columns, addenda, shared bridge (unreleased)
+- Source: brief from the RSUD Cakung structure chat (sessions 11-26..30), kept in `assets/field-reports/2026-12-02-rsud-cakung-calibration-tags-addendum.md`. Rules tagged `[VERIFIED RSUD <date>]` were run by that agent, not here; thresholds `[EXPERIMENTAL RSUD]`.
+- **Calibration:** `pdf_calibrate.py` rewritten: `bubbles`, `check`, `--save cal.json`, `calib()` for other scripts, `lines` kept as fallback. `grids-and-levels.md` §5 rewritten (bubble centres, dimension chain, self-check, model grids are not the reference, reissued sheets shift).
+- **PDF scripts run on pdfplumber or PyMuPDF** through the new `pdfio.py`; all pass `--selftest` on both.
+- **Tags decide the type:** SKILL.md §3 rule 13, `beams.md` B2a.0; three drawing checks in B6 with new `beam_checks.py` (tags, tag-check, edge-test, reverse, tag-diff), `glyph_labels.py`, `plan_crop.py`.
+- **Columns:** `columns.md` B5c (tops attach to the slab, point-in-sketch) with `scripts/revit/attach_top_columns.cs` `[VERIFIED RSUD 2026-11-29]`; B5d columns vs plan and table with `scripts/columns_vs_drawing.py`.
+- **Revisions:** new route `revise` (`addendum`, `revision`, `diff`), shared `workflows/revision-workflow.md`, `sheet_diff.py`, `assets/examples/addendum-review-template.md`.
+- **Bridge:** both skills' API files merged into shared `references/revit-bridge.md` (timeouts, late replies, partial commits, Revit 2026 facts, active document, fixed export formats, when the user points, cloud session); this skill's `revit-api-and-automation.md` now holds only the environment record. New shared scripts `export_elements.cs` `[THEORY]`, `export_view.cs`, `view_pick_rays.cs`, `ray_first_hit.cs` `[VERIFIED RSUD 2026-11-30]`.
+- Also: batch geometry correction (workflow B5c), ripple rows for rebuilt slabs, lift sheets (`foundations.md`), model-validation checks 24–30 and the "name the categories tested" rule, project process hook (SKILL.md Step 0, `project-setup.md` step 0), planted-fault tests in the live test plan, project log template (calibration record, superseded sheets, process).
+- Not done / open: nothing was run in Revit in this session; `export_elements.cs` is unrun; RSUD sheet p31 is not in the samples, so the calibration test is the built-in synthetic sheet (irregular bay, shifted reissue).
+
 ## 2026-11-26 — skill renamed `str-drawing-to-revit` → `str-to-revit` (unreleased)
 - Same naming as `ars-to-revit` (user request). Folder, SKILL.md name, AGENTS/README/HANDOFF, `tools/sync_shared.py`, shared project log template. Older DEVLOG lines and the archived legacy files keep the old name.
 

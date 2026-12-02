@@ -1,6 +1,6 @@
 # Columns — structural columns (OST_StructuralColumns)
 
-> Legend: SKILL.md §8 · Last reviewed: 2026-11-20 · Revit tested: none here. KPwBI items imported (Revit 2026); API items `[THEORY]` until run.
+> Legend: SKILL.md §8 · B5c/B5d from the RSUD field report 2026-12-02 · Last reviewed: 2026-11-20 · Revit tested: none here. KPwBI items imported (Revit 2026); API items `[THEORY]` until run.
 > Order of work: `workflows/element-modeling-workflow.md` (Stage A types → gate → Stage B placement → gate). This file supplies the column-specific details for each step.
 > Support and connectivity rules (nothing floats): `building-logic.md` — read it before placing.
 
@@ -110,11 +110,27 @@ return c.Id.ToString();
 - Rotation: `ElementTransformUtils.RotateElement(document, c.Id, Line.CreateBound(p, p + XYZ.BasisZ), angleRad)` `[THEORY]`.
 - Mark pattern `K-<grid>/<row>-S<n>` `[IMPORTED KPwBI]`; Comments: drawing mark, sheet/page, provenance, `LOW CONFIDENCE`.
 - Place columns **before** the beams that frame into them.
-- **Re-runnable:** skip rows whose Mark already exists on the level (`revit-api-and-automation.md` §5); after a timeout, re-run the same batch.
+- **Re-runnable:** skip rows whose Mark already exists on the level (`revit-bridge.md` §7); after a timeout, re-run the same batch.
 - MCP alternative: `create_point_based_element` with the type id; check that it creates a *structural* column with the right base/top before using it for a batch `[OPEN]`.
 
 ### B5b. Audit and repair after placing `[THEORY]`
 After each level, run read-only: `scripts/revit/find_duplicates.cs` (placed twice, marks), `scripts/revit/audit_columns.cs` (stack gaps/overlaps, stack shifts, free tops), `scripts/revit/check_connectivity.cs` (bases without support; beams reporting `column top below beam soffit`). Repair only what is listed; if a column moves or changes height, re-check what rests on it (`building-logic.md` §7). Done at zero, or a short list the user accepts.
+
+### B5c. Column tops under a slab `[VERIFIED RSUD 2026-11-29]` (113 columns)
+Columns placed level to level stand proud of a slab that sits below the level (RSUD: slab tops at level − 50, so the head of every top-storey column showed 50 mm through the slab; the user: "the columns protrude and pierce the slabs, which isn't clean").
+- **A column with no column above ends at the underside of the slab over it.** After the slabs exist: `ColumnAttachment.AddColumnAttachment(document, column, floor, 1, ColumnAttachmentCutStyle.None, ColumnAttachmentJustification.Minimum, 0)`.
+- **Choose the slab by point-in-sketch** of the column centre (even-odd over all sketch loops), slab top within [column top − 300 mm, + 60 mm] `[EXPERIMENTAL RSUD]`. Choosing by bounding box attached 12 of 113 columns to the wrong slab and raised "can't maintain attachment" warnings.
+- Skip columns with a column above (their top is inside the joint). **List** columns with no slab over the centre: do not attach them to anything.
+- **Re-run after a slab is rebuilt:** a new element id drops the attachment (`building-logic.md` §7).
+- API: `ColumnAttachment.GetColumnAttachment(col, 1)`, `RemoveColumnAttachment(col, 1)`. Script: `scripts/revit/attach_top_columns.cs` (re-runnable, `LIMIT` per call, lists the skipped).
+- Where the drawings show the column running through to another level (a parapet post, a column carrying a roof frame), the drawings decide: leave it and note it.
+
+### B5d. Columns against the plan and the table `[VERIFIED RSUD 2026-11-29]` (thresholds `[EXPERIMENTAL RSUD]`)
+- Drawing side: `python scripts/columns_vs_drawing.py shapes FILE PAGE --cal cal.json --lw <column line width>` takes column outlines from the plan vectors (rectangles and closed polylines of the column line width inside the grid area): centre, width, height. `hist` lists the line widths on the sheet first.
+- Model side: `scripts/revit/export_elements.cs` with `KIND = "columns"`.
+- `columns_vs_drawing.py check --shapes … --cols … --z0 … --z1 …` matches nearest within 700 mm per storey and reports `MISSING` in the model, `EXTRA` in the model, `SIZE` different (> 60 mm), **`ROT`** (b and h swapped), `POS` off > 30 mm.
+- **The table governs the size; the plan governs position and rotation** (user rule on RSUD; a default elsewhere). A `SIZE` line where the model matches the table is a drawing conflict to log, not a model error.
+- Found on RSUD: one type rotated on six columns, one grid position with the wrong type on five storeys, one type with the wrong section.
 
 ### B6. Verification
 - Count per mark × level vs the schedule/plan.
@@ -134,6 +150,9 @@ After each level, run read-only: `scripts/revit/find_duplicates.cs` (placed twic
 | Gap or step between storeys | Stack base not set to the top below | Stack rule (B3b.3); `audit_columns.cs` | [THEORY] |
 | Concrete column rises through a steel roof | Column plan followed, roof sections ignored | B3.6: stop at the beam, steel post above | [VERIFIED RSUD] |
 | Column with nothing on top | Drafting leftover or a roof STR forgot | Cross-check ARS; model the roof or move to the hidden group (B3b.6) | [VERIFIED RSUD] |
+| Column heads show through the top slab | Column top at the level, slab top below it | Attach the top to the slab over it (B5c) | [VERIFIED RSUD 2026-11-29] |
+| "Can't maintain attachment" after attaching tops | Slab chosen by bounding box, column centre outside its sketch | Point-in-sketch choice (B5c) | [VERIFIED RSUD 2026-11-29] |
+| Column rotated 90° against the plan | Type b/h read in the other order, or rotation missed | `columns_vs_drawing.py check` `ROT` (B5d) | [VERIFIED RSUD 2026-11-29] |
 
 ## Related
 `building-logic.md`, `foundations.md`, `beams.md`, `revit-families.md`, `model-validation.md`.

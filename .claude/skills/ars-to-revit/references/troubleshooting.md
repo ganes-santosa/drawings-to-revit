@@ -8,12 +8,12 @@
 
 | Symptom | Likely cause | Fix | Detail | Status |
 |---|---|---|---|---|
-| Call "times out", Revit seems frozen | Modal dialog (overlap, unjoin, identical instances, cut-out, say_hello) | User dismisses (never Delete); count what committed | api §4 | [IMPORTED KPwBI-ARS] F7, [VERIFIED 2026-11-24 say_hello] |
-| Script timeout, nothing committed | Script too large / `dynamic` | ≲ 4k chars, typed C# | api §4 | [IMPORTED KPwBI-ARS] F5, F6 |
-| `执行失败 … target of an invocation` | Runtime exception | try/catch, return inner message | api §4 | [IMPORTED KPwBI-ARS] |
-| `代码编译错误` | Compile error (quirks) | See api §4 quirks | api §4 | [IMPORTED KPwBI-ARS] |
-| Reply doesn't match the script sent | Previous call's late result | Re-query state | api §4 | [IMPORTED KPwBI-ARS] F36 |
-| Elements gone although script said OK | Deleted at commit ("Can't make type") | Verify in a later call | api §4 | [IMPORTED KPwBI-ARS] F23 |
+| Call "times out", Revit seems frozen | Modal dialog (overlap, unjoin, identical instances, cut-out, say_hello) | User dismisses (never Delete); count what committed | revit-bridge §4–6 | [IMPORTED KPwBI-ARS] F7, [VERIFIED 2026-11-24 say_hello] |
+| Script timeout, nothing committed | Script too large / `dynamic` | ≲ 4k chars, typed C# | revit-bridge §4–6 | [IMPORTED KPwBI-ARS] F5, F6 |
+| `执行失败 … target of an invocation` | Runtime exception | try/catch, return inner message | revit-bridge §4–6 | [IMPORTED KPwBI-ARS] |
+| `代码编译错误` | Compile error (quirks) | See revit-bridge §6 | revit-bridge §4–6 | [IMPORTED KPwBI-ARS] |
+| Reply doesn't match the script sent | Previous call's late result | Re-query state | revit-bridge §4–6 | [IMPORTED KPwBI-ARS] F36 |
+| Elements gone although script said OK | Deleted at commit ("Can't make type") | Verify in a later call | revit-bridge §4–6 | [IMPORTED KPwBI-ARS] F23 |
 | Changes landed in the wrong building | Wrong active document | Check `document.Title` before writing | project-setup §2 | [IMPORTED KPwBI-ARS] F32 |
 | Window in wall, uncut | Family without Opening | `NewOpening` in family | openings-families | [IMPORTED KPwBI-ARS] F2 |
 | Wide window loses its cut | Template host wall too small | Extend host wall first | openings-families | [IMPORTED KPwBI-ARS] F4 |
@@ -40,8 +40,18 @@
 | Duplicate Type Mark warnings | Types share marks | Unique Type Mark per new type | types-and-materials §5 | [IMPORTED KPwBI-ARS] |
 | User dislikes view names | "CLAUDE" in names | Neutral `CHK …` names | SKILL §4 | [IMPORTED KPwBI-ARS] F35 |
 | Skill route not found | Row missing/typo | `python scripts/check_skill.py` | SKILL §2 | [VERIFIED 2026-11-24] |
+| Dark gap around a window strip | Glass in front of its host wall | One plane; `host_to_glass_plane.cs` | facade §3 rule 1 | [VERIFIED RSUD 2026-11-30] |
+| Wall visible behind a curtain wall | API-placed curtain wall is not embedded | `NewOpening(wall, p1, p2)` | facade §3 rule 3 | [VERIFIED RSUD 2026-11-30] |
+| Glass stayed when its wall moved | Host move does not move the insert `[OPEN]` | Move both, read back | facade §3 rule 4 | [VERIFIED RSUD 2026-11-30] |
+| "Clear of the structure" was wrong | Audit tested columns only | Test columns, beams and slab edges; name what was tested | model-validation | [VERIFIED RSUD 2026-11-30] |
+| Glass vault turned flat | Grid removed from sloped glazing on a curve | Basic roof type with a glass layer | roofs §C | [VERIFIED RSUD 2026-11-30] |
+| Room open to the sky | No cover drawn, not checked | Cover check; list and ask | roofs §D, model-validation #15 | [VERIFIED RSUD 2026-11-30] |
+| Half a script's changes stayed after an error | Script caught the exception | Let errors escape, or reads first / writes last | revit-bridge §5 | [VERIFIED RSUD 2026-11-30] |
+| Guess from a screenshot was wrong | Picture misread, or the view moved since | Export view, pixel → ray → element | revit-bridge §8 | [VERIFIED RSUD 2026-11-30] |
+| Heights read from an elevation are off by a constant | Elevation datum offset, or wrong title scale | Check one known level and edge per elevation | drawing-interpretation §5 | [VERIFIED RSUD 2026-11-30] |
+| Positions ±100 mm off on one sheet | Calibrated from grid lines or bubble text | Bubble circle centres + self-check | drawing-interpretation §4 | [VERIFIED RSUD 2026-11-27] |
 
 Parked topics (facade niches F1, F13, F14, F20, F21; site toposolids F30; doc tool F34) stay in `assets/legacy/` until those routes exist.
 
 ## Related
-`revit-api-and-automation.md`, element files.
+`revit-bridge.md`, `revit-api-and-automation.md`, element files.

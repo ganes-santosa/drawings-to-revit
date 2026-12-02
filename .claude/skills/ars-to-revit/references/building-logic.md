@@ -31,6 +31,9 @@ Heights come from **sections and elevations**, never from guesses: FFL per level
 
 ## 5. Architecture vs structure consistency
 Check, never rank: column sizes and positions vs wall thickness and finishes; SFL vs FFL; beam soffit vs ceiling height and door head; slab edge vs exterior wall face; roof underside vs truss/purlin top. List differences and ask (SKILL.md §5).
+- **Clearance numbers for the envelope** `[EXPERIMENTAL RSUD]` (defaults when the drawings give no detail): a glass line clears every structural face it passes by half the mullion depth (60 mm for a 50 × 120 mullion); an exterior wall centre by half the wall thickness + 3 mm. Faces: columns, beams and slab edges, per storey (`facade.md` rules 2 and 7). Clearance beats flushness between storeys; report the step.
+- **Every enclosed room has a floor or roof above it** `[VERIFIED RSUD 2026-11-30]`: cover check (`model-validation.md` #15). Open rooms the drawings do not cover are listed and asked (`roofs.md` §D).
+- **One owner per element:** framing that STR models (glazed roof steel, canopy frames) is not modelled again in ARS (`roofs.md` §C).
 
 ## 6. Order of work (dependency)
 levels/grids → STR check → walls (types, then walls, joins) → floors → door/window families → door/window placement → ceilings → roofs → audit. Window-dependent items (facade work, niches) must be regenerated if windows move `[IMPORTED KPwBI-ARS]`. Deleting a host wall deletes its inserts: capture their data first and re-place `[IMPORTED KPwBI-ARS]`.
@@ -39,4 +42,4 @@ levels/grids → STR check → walls (types, then walls, joins) → floors → d
 `model-validation.md` checks 3–8 implement these rules. `[OPEN]` a read-only checker script (`scripts/revit/check_building_logic.cs`): inserts hosted/cutting/within length, wall end gaps, floors outside walls. Write and test it on a scratch model.
 
 ## Related
-`walls.md`, `openings-placement.md`, `floors.md`, `ceilings.md`, `roofs.md`, `model-validation.md`.
+`walls.md`, `facade.md`, `openings-placement.md`, `floors.md`, `ceilings.md`, `roofs.md`, `model-validation.md`.

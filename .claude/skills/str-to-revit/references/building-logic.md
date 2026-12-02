@@ -107,6 +107,8 @@ A placed element is a support for others. When it moves, changes size or changes
 | Beam top changed | the slab it carries (top = SFL), columns below (reach the soffit?) | height chain; beam audit end offsets |
 | Slab outline or SFL changed | edge beams (top, position), dak on every level below | `slabs.md` B5b step 3; beam audit |
 | Element deleted | everything that rested on it | connectivity on that level and the level above |
+| **Slab rebuilt** (new element id) `[VERIFIED RSUD 2026-11-29]` | column-top attachments to the old slab are dropped; anything that refers to the old id (logs, shaft tables, other models' notes) | re-run `scripts/revit/attach_top_columns.cs`; update ids in the log |
+| **Many elements moved at once** (calibration or revision) | everything above, by class | workflow "Batch geometry correction"; all audits again |
 
 How: before the change, list the dependents (beams with an end inside the column footprint; beams framing into the beam; slab edges within 260 mm of its outer face). After it, re-run the audits for those elements only, then the floor audit. Record the change in the project log's change history.
 
