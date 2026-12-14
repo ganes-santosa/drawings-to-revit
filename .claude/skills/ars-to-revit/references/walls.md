@@ -1,7 +1,7 @@
 # Walls — wall types (layers) and walls, joins, closing into rooms (OST_Walls)
 
 > Legend: `[VERIFIED src]` `[IMPORTED KPwBI-ARS]` `[IMPORTED STR]` `[EXPERIMENTAL]` `[THEORY]` `[LIMIT]` `[OPEN]` (SKILL.md §8).
-> Last reviewed: 2026-11-25 (A1–A3 from the KPwBI sheets) · Revit tested: none yet in this skill.
+> Last reviewed: 2026-12-14 (B1, B2b, B5b, B6: two-way diff and tiles from RSUD Lantai 1) · Revit tested: none yet in this skill.
 > Order of work: `workflows/element-modeling-workflow.md`. Hosting, joins, enclosure, heights: `building-logic.md`. Layers, materials, names: `types-and-materials.md`.
 
 ## 1. Scope
@@ -46,6 +46,7 @@ Every code in the legend and every wall-type tag on the plans resolves to a type
 ## B. Placement
 ### B1. Positions and heights
 Plan line pairs (centre and thickness from the pair, calibrated per sheet `[IMPORTED KPwBI-ARS]`); dimension chains; wall-type plan for the type; sections for base and top.
+- **Measure the sheet as vector data, do not read walls off an overview image** `[VERIFIED RSUD-ARS 2026-12-14]`: `scripts/wall_door_check.py extract` + `forward` list the drawn line pairs; what each one is, is decided on tiles at ≤ 15 mm/px (`wall-door-verification.md` §2, §5). Line weight does not tell a wall from a counter or a glass line.
 
 ### B2. Instance table
 mark · type · start/end (mm, plan system) · location line (centre / finish face ext / core) · base level + offset · top (level / unconnected height / attach to slab/beam) · joins at each end (L/T/X/free) · room(s) it bounds · source · provenance.
@@ -56,6 +57,8 @@ mark · type · start/end (mm, plan system) · location line (centre / finish fa
 3. **Snap ends**: each end lands on another wall's location line or face (T) or meets it at a corner (L); close gaps < tolerance; no overshoot past the target wall.
 4. Check each drawn room is a closed loop.
 5. Check every door/window code on the plan has a wall under it with enough length.
+6. **Walls run through door openings** `[VERIFIED RSUD-ARS 2026-12-14]`: a wall that stops at a jamb leaves a literal gap (17 wall ends on RSUD Lt1). Bridge collinear pieces across each opening mask; a new piece only when nothing collinear exists (`wall_door_check.py actions`).
+7. **Parallel-duplicate scan on the plan of new walls, before creating** `[VERIFIED RSUD-ARS 2026-12-14]`: no new wall within 260 mm of an existing parallel one over more than 250 mm. The drawn wall may already be modelled on its other face.
 
 ### B3. Interpretation rules
 - Off-grid walls keep their drawn offset. Base level = highest level at or below the wall bottom; base offset + height carry exact z `[IMPORTED KPwBI-ARS]`.
@@ -75,12 +78,15 @@ mark · type · start/end (mm, plan system) · location line (centre / finish fa
 Per level: wall end gaps/overlaps, unjoined ends, duplicates (same line, same type), walls not reaching their top, rooms that do not close (`create_room` test points or a room-boundary check), warnings delta.
 - **Exterior walls against the linked structure, per storey** `[VERIFIED RSUD 2026-11-30]` (rule; thresholds `[EXPERIMENTAL RSUD]`): the wall centre lies outside every structural face it passes by half the wall thickness + 3 mm. Test **columns, beams and slab edges** and report which were tested (`facade.md` rule 2).
 - **Wall plane vs the walls above and below:** list steps between storeys; a flush facade is a decision per face (`facade.md` rule 7).
+- **Two-way diff against the sheet, mandatory per level** `[VERIFIED RSUD-ARS 2026-12-14]` (`wall-door-verification.md` steps 3 and 5): forward (drawn pairs the model does not cover) **and reverse** (unsupported stretches ≥ 350 mm, both faces under 50 % on a drawn line, parallel walls closer than 260 mm). The reverse diff found 3 invented walls, 3 over-long walls, 4 walls through open passages and 2 duplicates that a forward check had passed. Thresholds `[EXPERIMENTAL RSUD]`.
+- **A wall modelled on one face of a thick drawn wall** (exterior and concrete walls often are): record it in its Comments and the project log, so a later diff does not create the other face as a new wall.
+- **After deleting, shortening or splitting a wall: dependent sweep** (`wall-door-verification.md` step 7): rooms on both sides, floor coverage under the old footprint, hosted doors, room separation. A room, a floor and 5 floor strips had been built on one undrawn wall.
 - **Wall completeness against the finish plan** before floors `[VERIFIED RSUD-ARS 2026-12-02]`: every wall line drawn on the floor pattern / wall-type plan has a wall (thin partitions too). Missing partitions merged rooms and left floors without boundaries on RSUD.
 - **Disallow the join at an end before moving that end** (auto-join pulled two ends back to the old corner); never reuse the curve of a wall deleted in the same call (`envelope.md` §3) `[VERIFIED RSUD-ARS 2026-12-02]`.
 - A moved wall takes its cross walls, parapet and glass with it: nothing follows by itself unless it was joined (`facade.md` rules 4–6).
 
 ### B6. Verification
-Counts and lengths per type vs plan; thickness per type; base/top z vs section; join and enclosure audit at zero or an accepted list.
+Counts and lengths per type vs plan; thickness per type; base/top z vs section; join and enclosure audit at zero or an accepted list. **Gates W2 and W4** (`wall-door-verification.md` §4): both diffs explained, and the full set of review tiles read after the last change. Otherwise the level is "partly done", with the list.
 
 ## Field notes and failure cases
 | Symptom | Cause | Fix | Status |
@@ -88,6 +94,9 @@ Counts and lengths per type vs plan; thickness per type; base/top z vs section; 
 | API "hangs" while deleting walls | Modal "Can't keep elements joined" | Disallow joins + unjoin first | [IMPORTED KPwBI-ARS] |
 | Modal overlap dialog | New wall 1–4 mm into an existing one | Snap to the exact face | [IMPORTED KPwBI-ARS] |
 | Inserts disappear | Host wall deleted | Capture insert data, re-place after | [IMPORTED KPwBI-ARS] |
+| Model "very far from as drawn" on a superimposed plan | Walls read at overview scale (57 mm/px), never checked back | Two-way diff + tiles at ≤ 15 mm/px | [VERIFIED RSUD-ARS 2026-12-14] |
+| Wall where nothing is drawn; wall past its drawn end; wall through an open passage | No model-to-drawing check | Reverse diff, decision tile per hit, measure the drawn end before cutting | [VERIFIED RSUD-ARS 2026-12-14] |
+| "Triple wall" 400 mm thick | One wall + two duplicates beside it | Parallel-duplicate scan | [VERIFIED RSUD-ARS 2026-12-14] |
 
 ## Related
-`building-logic.md`, `types-and-materials.md`, `openings-placement.md`, `floors.md`, `facade.md`, `envelope.md`.
+`building-logic.md`, `types-and-materials.md`, `wall-door-verification.md`, `openings-placement.md`, `floors.md`, `facade.md`, `envelope.md`.

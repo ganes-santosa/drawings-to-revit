@@ -9,10 +9,10 @@ Load each linked file **when its phase starts**. Keep a running project log (`as
 `references/project-setup.md` (+ `references/revit-bridge.md` for the read-only probe and the active-document check). Project process first if the project has one. Exit: right document confirmed, units and conversion logged, levels (FFL/SFL) and grids verified, STR status known.
 
 ## Phase 3 — Modelling (dependency order, `references/building-logic.md` §6)
-1. Walls — `references/walls.md` (+ `types-and-materials.md`)
+1. Walls — `references/walls.md` (+ `types-and-materials.md`); per level the two-way diff and overlay tiles of `references/wall-door-verification.md` before floors are built on them
 2. Floors — `references/floors.md` (walls complete first; coverage gate per level)
 3. Door/window families — `references/openings-families.md`
-4. Door/window placement — `references/openings-placement.md`
+4. Door/window placement — `references/openings-placement.md` (doors from the opening masks; count against the tags)
 5. Ceilings — `references/ceilings.md`
 6. Roofs — `references/roofs.md`
 7. Facade glass (window strips, storefronts, skins) — `references/facade.md`, when the set has it; with the walls of the same face if the user works exterior first

@@ -3,7 +3,7 @@ name: ars-to-revit
 description: Interpret architectural construction drawings (PDF denah/plans, tampak/elevations, potongan/sections, details, door/window and finish schedules) and build an accurate, traceable Revit 2026 architectural model through the Revit MCP. Use for modelling or checking walls, floors, ceilings, roofs, door and window families and their placement, and for reviewing or troubleshooting such a model.
 metadata:
   version: 0.1.0
-argument-hint: "[setup|walls|floors|ceilings|roofs|openings|openings-create|openings-place|facade|envelope|signage|coverage|analyze|revise|review|troubleshoot|learn|help] [task description]"
+argument-hint: "[setup|walls|wallcheck|floors|ceilings|roofs|openings|openings-create|openings-place|facade|envelope|signage|coverage|analyze|revise|review|troubleshoot|learn|help] [task description]"
 ---
 
 # ARS to Revit
@@ -40,13 +40,14 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 | `full` (none, `all`, `complete`) | `workflows/full-modeling-workflow.md` → pulls the others as each phase starts | End-to-end drawings → model |
 | `analyze` (`analyse`, `inventory`, `read`) | `workflows/drawing-analysis-workflow.md`, `references/drawing-interpretation.md` | Read the set: sheet map, schedules, RFI list |
 | `setup` (`project`, `units`, `levels`, `level`, `grids`, `grid`) | `references/project-setup.md`, `references/drawing-interpretation.md` | Units, coordinates, levels (FFL/SFL), grids, STR link, calibration |
-| `walls` (`wall`, `dinding`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/types-and-materials.md`, `references/walls.md` | Wall types (layers) and walls, joins, closing into rooms |
+| `walls` (`wall`, `dinding`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/types-and-materials.md`, `references/walls.md`, `references/wall-door-verification.md` | Wall types (layers) and walls, joins, closing into rooms; verified by the two-way diff and zoomed tiles |
+| `wallcheck` (`doorcheck`, `overlay`, `superimpose`) | `references/wall-door-verification.md`, `references/walls.md`, `references/openings-placement.md`, `references/drawing-interpretation.md` | Check or correct a level's interior walls and doors against the sheet: export, forward and reverse diff, door plan from opening masks, overlay tiles, gates W1–W4 |
 | `floors` (`floor`, `slabs`, `slab`, `lantai`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/types-and-materials.md`, `references/floors.md` | Finish floors, **coverage first**: STR slab as the target, zones split by blades, finish from tags, coverage gate per level |
 | `ceilings` (`ceiling`, `plafond`, `plafon`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/types-and-materials.md`, `references/ceilings.md` | Ceiling types and ceilings at drawn heights |
 | `roofs` (`roof`, `atap`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/types-and-materials.md`, `references/roofs.md` | Roof types, footprint roofs, slopes |
-| `openings` (`doors`, `door`, `windows`, `window`, `pintu`, `jendela`, `kusen`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/openings-families.md`, `references/openings-placement.md` | Doors and windows end to end: families first, then placement |
+| `openings` (`doors`, `door`, `windows`, `window`, `pintu`, `jendela`, `kusen`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/openings-families.md`, `references/openings-placement.md`, `references/wall-door-verification.md` | Doors and windows end to end: families first, then placement |
 | `openings-create` (`families`, `family`, `door-families`, `window-families`) | `workflows/element-modeling-workflow.md`, `references/openings-families.md` | Stage A only: read the door/window schedule, build/duplicate families and types |
-| `openings-place` (`placement`, `place`, `hosting`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/openings-placement.md` | Stage B only: place doors/windows in their host walls, sills, facing, cut check |
+| `openings-place` (`placement`, `place`, `hosting`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/openings-placement.md`, `references/wall-door-verification.md` | Stage B only: place doors/windows in their host walls, sills, facing, cut check; doors from the opening masks, count against the tags |
 | `facade` (`curtainwall`, `glazing`, `fasad`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/facade.md` | Curtain walls as window strips, storefronts and skins; host walls; clearance from the structure; corners |
 | `envelope` (`skin`, `selubung`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/walls.md`, `references/envelope.md` | Wall skins that hide columns, beams and slab edges |
 | `signage` (`sign`, `logo`) | `references/signage.md`, `references/openings-families.md` | Signs and logos as Generic Model families |
@@ -81,6 +82,7 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 11. **Never assume an API, family, parameter or tool exists.** Probe first (`references/revit-bridge.md` §2).
 12. **Building logic** (`references/building-logic.md`): every door/window is hosted in a wall and lies within its length; walls join cleanly and close into rooms; floors and ceilings sit inside wall boundaries; heights come from sections/elevations; architecture and structure are checked against each other, never ranked.
 13. **Coverage and identity are separate.** A drawn area whose finish is unknown is still modelled, with the documented default and `LOW CONFIDENCE`; it is not left out (rule 4 applied to areas). Coverage is a gate (floor on every slab area, cover above every room); finish identity is a confidence level. `references/floors.md`.
+14. **Verified means read on the overlay.** A wall or door is verified only when the model overlay has been read against the sheet at ≤ 15 mm/px **after the last change**, and the drawing-to-model and model-to-drawing diffs are both explained. Overview images are for orientation only. A level with an open gate is reported "partly done", with the list (`references/wall-door-verification.md`).
 
 ## 4. General modelling principles
 
@@ -98,7 +100,7 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 
 ### User working preferences
 - "Follow the drawings: if it's drawn, draw it; if it's not drawn, don't." Hatching may place a boundary; it may not name a finish (RSUD, 2026-11-30).
-- **Low quota, high accuracy:** small scripts, short narration, don't redo finished work. First sentence of a task says what you are about to do.
+- **Low quota, high accuracy:** small scripts, short narration, don't redo finished work. First sentence of a task says what you are about to do. Reading zoomed review tiles is not narration and is never skipped (RSUD: about 35 images for one floor was the productive part).
 - **Ask with AskUserQuestion**, 2–3 options, recommended first. The user answers fast.
 - **When the user points** (screenshot, "the ones I've selected"): `get_selected_elements`, then re-read that drawing area at high dpi. Trust the selection and the drawing over the wording. Screenshot with nothing selected: export the view and cast rays at the arrow tips instead of guessing (`references/revit-bridge.md` §8).
 - **Fix the class, not the instance:** treat selected examples as a class, scan every level, report how many were found and fixed (RSUD: 8 host walls and 9 glass walls from one screenshot). **An audit names the categories it tested** (columns, beams and slab edges are three tests) and the ones it did not.
@@ -117,11 +119,11 @@ Log every conflict: `ID | topic | source A says | source B says | impact | resol
 
 ## 6. Quality control (summary)
 
-`workflows/quality-control-workflow.md` + `references/model-validation.md` after every level / element group and as a full audit before reporting. Programmatic checks first: counts vs schedules, persistence in a later call, every insert in `FindInserts`, wall joins, floors inside walls, warnings delta. Zero unexplained warnings; every `LOW CONFIDENCE` item listed.
+`workflows/quality-control-workflow.md` + `references/model-validation.md` after every level / element group and as a full audit before reporting. Programmatic checks first: counts vs schedules, persistence in a later call, every insert in `FindInserts`, wall joins, floors inside walls, warnings delta. **Minimum per level with walls or doors:** door count against the tag count, and the reverse diff (model walls with nothing drawn). Zero unexplained warnings; every `LOW CONFIDENCE` item listed.
 
 ## 7. Final report format
 
-**Modelled** (counts per type) · **Not modelled + why** · **Assumptions** · **Open conflicts** · **Validation** (checks, pass/fail) · **Remaining** · **One next step**. Concise.
+**Modelled** (counts per type) · **Not as drawn / not modelled, one reason per item** (always present, "none" if none: the user must not have to discover a gap) · **Assumptions** · **Open conflicts** · **Validation** (checks, pass/fail) · **Remaining** · **One next step**. Concise.
 
 ## 8. Knowledge acquisition — how this skill improves
 

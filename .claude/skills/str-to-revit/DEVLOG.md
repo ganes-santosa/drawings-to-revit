@@ -2,6 +2,9 @@
 
 Newest first. Record: structure changes, verified workflows, unresolved issues, lessons. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-14 — shared files touched by the ARS walls and doors field note (unreleased)
+- No structural rule changed. Shared copies updated: `scripts/pdfio.py` (`paths()` with vertices and colours, `render(dpi, clip)`), `references/revit-bridge.md` §4 (several timeouts in a row = a modal dialog; never resend) and §9 (new file name for every staged commit or export), project log template (wall and door gate lines in the architecture section). All STR self-tests still pass.
+
 ## 2026-12-02 — RSUD improvement brief 2 (ARS floors): structural side (unreleased)
 - `slabs.md` B5d: slab top faces are the coverage target of the architecture floors; joints stay gaps and are recorded; `building-logic.md` §7 row for rebuilt slabs. Shared `revit-bridge.md` gained the solid Boolean facts and the delete-and-create trap.
 

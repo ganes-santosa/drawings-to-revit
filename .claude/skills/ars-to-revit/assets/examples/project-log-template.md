@@ -27,6 +27,8 @@ One log per project, shared by the structural (str) and architectural (ars) skil
 - Decisions: finishes as wall layers or separate walls · finish floors vs combined floors · width/height basis in schedules · exterior first (per project) · date and who decided
 - Floor decisions (`floors.md` F0, asked once): coverage target (STR slab top faces / rooms only) · floor stops at wall faces or runs under walls · columns cut floors? · untagged zones: default + LOW, or left out · exterior slabs in scope? · minimum piece (m²) · floors later regenerated from rooms?
 - **Floor coverage per level** (after every floor change): level | STR slab m² | floor m² | uncovered m² | uncovered regions ≥ 1 m² | accepted list (point, reason) · m² by labelling basis (tag / inferred)
+- **Walls and doors per level** (`wall-door-verification.md` gates): level | sheets and calibration file | before: walls by kind, doors, door tags on the sheet | forward diff: candidates, accepted | reverse diff: hits, explained | doors placed + listed as not placed = tags | review tiles read (count, mm/px, date) | open list (item, reason)
+- Door family conventions (one pilot per family): family | swing on the facing side? | hinge on the hand side? · walls modelled on one face of a thick drawn wall: Mark | which face · schedule width against drawn opening: code | schedule | drawn | decision, who, date
 - Type catalogs: walls, floors, ceilings, roofs, doors/windows (`type-catalog-template.csv`), final versions
 - Coordinates of non-obvious elements (off-grid, drawn offsets)
 - Improvised door/window types (`IMPROVISED`, LOW CONFIDENCE): code | what was improvised | why

@@ -75,3 +75,16 @@
 - #walls [VERIFIED RSUD-ARS 2026-12-02] Auto-join pulls a moved wall end back: DisallowWallJoinAtEnd before changing the location curve → envelope.md, walls.md B5b
 - #families [VERIFIED RSUD-ARS 2026-12-02] Generic Model signage: NewModelText + CreateViaThicken logo; ModelTextType size/bold via LookupParameter; fit width by bbox → signage.md
 - #api [VERIFIED RSUD-ARS 2026-12-02] A file committed through the device bridge can be stale for a few seconds when Revit reads it; Cancel (not OK) on unexpected dialogs → revit-bridge.md §5, §9
+
+## 2026-12-14 — RSUD Cakung Lantai 1 interior walls and doors (field report 2026-12-14)
+- #walls [VERIFIED RSUD-ARS 2026-12-14] Walls read at overview scale were "very far from as drawn"; the two-way diff with zoomed tiles fixed one floor in 47 min: 72 walls added, 17 wall ends bridged, 10 walls cut or split, 2 duplicates removed → wall-door-verification.md
+- #walls [VERIFIED RSUD-ARS 2026-12-14] Reverse diff (unsupported stretch ≥ 350 mm, face coverage, parallel < 260 mm) finds invented and over-long walls a forward check passes → wall-door-verification.md step 5, model-validation.md #25
+- #review [VERIFIED RSUD-ARS 2026-12-14] Nothing accepted or rejected coarser than 15 mm/px; every tile has a ruler and the model overlay; coordinates from data, never from the image; tiles are not narration → wall-door-verification.md §2, SKILL.md rule 14
+- #drawings [VERIFIED RSUD-ARS 2026-12-14] Pen weight does not separate walls from counters, beds, treads: 297 pair candidates, 82 walls; number them, accept by eye, record by coordinates → wall-door-verification.md step 3, §5
+- #openings [VERIFIED RSUD-ARS 2026-12-14] Door openings are white filled masks jamb to jamb; tags are fixed-size circles, read from a thin-redraw contact sheet when OCR fails; match by distance and width → openings-placement.md B1, wall_door_check.py
+- #openings [VERIFIED RSUD-ARS 2026-12-14] Swing side and hinge from the farthest arc point; family convention from one pilot (plan geometry vs Facing/Hand); host length ≥ width + 200; schedule width vs drawn opening is one question → openings-placement.md B2b–B4
+- #openings [VERIFIED RSUD-ARS 2026-12-14] Door count vs tag count (201 vs 13) is a one-query gate; placed + listed as not placed = tags → wall-door-verification.md §4, model-validation.md #23
+- #walls [VERIFIED RSUD-ARS 2026-12-14] Walls run through openings (bridge collinear pieces); duplicate pre-check before creating; a wall on one face of a thick drawn wall is recorded → walls.md B2b, B5b
+- #review [VERIFIED RSUD-ARS 2026-12-14] A corrected wall takes rooms, floors and doors with it: dependent sweep; read Comments provenance before changing a property → wall-door-verification.md step 7
+- #api [VERIFIED RSUD-ARS 2026-12-14] Repeated timeouts = modal dialog, the change usually committed; new file name for every staged commit or export → revit-bridge.md §4, §9
+- #walls [VERIFIED 2026-12-14] wall_door_check.py on the real RSUD door plan and exports (no Revit): 201 tags, 176 openings on both PDF libraries, door plan balances at 201, reverse diff reproduces the 2 + 4 duplicates and the 2 walls off their lines → wall-door-verification.md §8

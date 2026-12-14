@@ -50,6 +50,9 @@ Run the element audit (reference §B5b); repair only what it lists; fix the clas
 ### B6. Gate
 `references/model-validation.md` checks for this element; warnings delta; counts vs schedule. Model errors fixed; drawing discrepancies reported, not "fixed".
 
+### B6b. Walls and doors: the sheet decides (required)
+`references/wall-door-verification.md`: baseline and tag count before (W1); forward **and reverse** diff explained (W2); doors placed + listed as not placed = tags (W3); the full set of overlay tiles at ≤ 15 mm/px read after the last change (W4). Open gate = "partly done", with the list.
+
 ### B7. Completeness gate (area elements: floors, ceilings, roofs)
 Compare the **covered area with the target area**, not only the instances with the instance table: floors against the STR slab top faces (`references/floors.md` F7, coverage per level), ceilings and roofs against the rooms or footprint they must cover. Report target m², covered m² and every uncovered region ≥ 1 m²; pass = none, or each on the accepted list.
 
