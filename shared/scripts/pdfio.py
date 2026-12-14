@@ -12,9 +12,14 @@ All coordinates are PDF points, origin top-left, y down (the pdfplumber conventi
   pg.segments()  -> [(x0, y0, x1, y1, linewidth, dashed)]   straight segments (lines, rectangle edges);
                     dashed = drawn with a PDF dash pattern (CAD exports may instead draw each dash as its own segment)
   pg.curves()    -> [(x0, top, x1, bottom, linewidth)]   bounding box of each curved path
+  pg.paths()     -> [{"pts": [(x, y)...], "items": [("l", a, b) | ("c", a, c1, c2, b)], "width": lw,
+                      "fill": (r, g, b) or None, "stroke": (r, g, b) or None, "curved": bool, "closed": bool}]
+                    every drawn path with its vertices (Bezier control points included in pts) and colours
+                    0..1: white door masks, door-swing arcs, tag circles
   pg.words()     -> [(x0, top, x1, bottom, text, upright)]
   pg.chars()     -> [(x0, top, x1, bottom, char, upright, size)]
-  pg.render(dpi) -> PIL.Image (RGB)
+  pg.render(dpi, clip=None) -> PIL.Image (RGB); clip = (x0, top, x1, bottom) in pt renders only that
+                    part, so a 3 mm/px detail tile does not render the whole sheet
   pdfio.page_count(path)
 
 Known limit: pages stored with /Rotate are read in the stored orientation by PyMuPDF's
@@ -51,6 +56,29 @@ def _fitz():
 
 
 BACKEND = None
+
+
+def _near(a, b, tol=0.05):
+    return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
+
+
+def _rgb(c):
+    """Any PDF colour (grey, RGB, CMYK; number or tuple) as an (r, g, b) tuple 0..1, or None."""
+    if c is None:
+        return None
+    if isinstance(c, (int, float)):
+        c = (c,)
+    try:
+        c = tuple(float(v) for v in c)
+    except (TypeError, ValueError):
+        return None
+    if len(c) == 1:
+        return (c[0],) * 3
+    if len(c) == 3:
+        return c
+    if len(c) == 4:
+        return tuple((1 - v) * (1 - c[3]) for v in c[:3])
+    return None
 
 
 def backend():
@@ -148,6 +176,69 @@ class Page:
                     out.append((min(xs), min(ys), max(xs), max(ys), d.get("width") or 0.0))
         return out
 
+    def paths(self):
+        out = []
+
+        def add(items, width, fill, stroke, closed):
+            pts = []
+            for it in items:
+                for q in it[1:]:
+                    if not pts or not _near(pts[-1], q, 1e-6):
+                        pts.append(q)
+            if not pts:
+                return
+            out.append({"pts": pts, "items": items, "width": width or 0.0, "fill": fill, "stroke": stroke,
+                        "curved": any(it[0] == "c" for it in items),
+                        "closed": closed or (len(pts) > 2 and _near(pts[0], pts[-1]))})
+
+        if self.kind == "pdfplumber":
+            P = lambda q: (float(q[0]), float(q[1]))
+            for kind, objs in (("line", self._pg.lines), ("rect", self._pg.rects), ("curve", self._pg.curves)):
+                for o in objs:
+                    items, closed, path = [], kind == "rect", o.get("path") or []
+                    if kind == "curve" and any(seg[0] == "c" for seg in path):
+                        cur = start = None
+                        for seg in path:
+                            if seg[0] == "m":
+                                cur = start = P(seg[1])
+                            elif seg[0] == "l" and cur:
+                                items.append(("l", cur, P(seg[1]))); cur = P(seg[1])
+                            elif seg[0] == "c" and cur:
+                                items.append(("c", cur, P(seg[1]), P(seg[2]), P(seg[3]))); cur = P(seg[3])
+                            elif seg[0] == "h" and cur and start:
+                                closed = True
+                                if not _near(cur, start):
+                                    items.append(("l", cur, start))
+                                cur = start
+                    else:
+                        pts = [P(q) for q in (o.get("pts") or [])]
+                        if kind == "rect" or not pts:
+                            x0, y0, x1, y1 = o["x0"], o["top"], o["x1"], o["bottom"]
+                            pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)] if kind != "line" else [(x0, y0), (x1, y1)]
+                        closed = closed or any(seg[0] == "h" for seg in path)
+                        if closed and not _near(pts[0], pts[-1]):
+                            pts.append(pts[0])
+                        items = [("l", a, b) for a, b in zip(pts, pts[1:])]
+                    add(items, o.get("linewidth"), _rgb(o.get("non_stroking_color")) if o.get("fill") else None,
+                        _rgb(o.get("stroking_color")) if o.get("stroke") else None, closed)
+            return out
+        for d in self._drawings():
+            items = []
+            P = lambda q: (q.x, q.y)
+            for it in d["items"]:
+                if it[0] == "l":
+                    items.append(("l", P(it[1]), P(it[2])))
+                elif it[0] == "c":
+                    items.append(("c", P(it[1]), P(it[2]), P(it[3]), P(it[4])))
+                elif it[0] in ("re", "qu"):
+                    r = it[1]
+                    q = [r.tl, r.tr, r.br, r.bl, r.tl] if it[0] == "re" else [r.ul, r.ur, r.lr, r.ll, r.ul]
+                    items += [("l", P(a), P(b)) for a, b in zip(q, q[1:])]
+            t = d.get("type") or ""
+            add(items, d.get("width"), _rgb(d.get("fill")) if "f" in t else None,
+                _rgb(d.get("color")) if "s" in t else None, bool(d.get("closePath")))
+        return out
+
     # ------------------------------------------------------------------ text
     def chars(self):
         out = []
@@ -193,9 +284,13 @@ class Page:
         return out
 
     # ------------------------------------------------------------------ raster
-    def render(self, dpi=100):
+    def render(self, dpi=100, clip=None):
         from PIL import Image
+        if clip:
+            clip = (max(0.0, clip[0]), max(0.0, clip[1]), min(self.width, clip[2]), min(self.height, clip[3]))
         if self.kind == "pdfplumber":
-            return self._pg.to_image(resolution=dpi).original.convert("RGB")
-        pix = self._pg.get_pixmap(dpi=dpi, alpha=False)
+            pg = self._pg.crop(clip) if clip else self._pg
+            return pg.to_image(resolution=dpi).original.convert("RGB")
+        fz = _fitz()       # a matrix, not dpi=: tiles ask for fractional dpi, which get_pixmap(dpi=) rejects
+        pix = self._pg.get_pixmap(matrix=fz.Matrix(dpi / 72.0, dpi / 72.0), alpha=False, clip=fz.Rect(*clip) if clip else None)
         return Image.frombytes("RGB", (pix.width, pix.height), pix.samples)

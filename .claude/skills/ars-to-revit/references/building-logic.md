@@ -39,8 +39,10 @@ Check, never rank: column sizes and positions vs wall thickness and finishes; SF
 ## 6. Order of work (dependency)
 levels/grids → STR check → walls (types, then walls, joins) → **wall completeness check against the finish plan** (thin partitions dropped in a rebuild merged rooms and broke the floors on RSUD) → floors (coverage gate) → door/window families → door/window placement → ceilings → roofs → audit. Window-dependent items (facade work, niches) must be regenerated if windows move `[IMPORTED KPwBI-ARS]`. Deleting a host wall deletes its inserts: capture their data first and re-place `[IMPORTED KPwBI-ARS]`.
 
+11. **Every wall stands on a drawn wall, every drawn wall has a wall, and a wall runs through its door openings** `[VERIFIED RSUD-ARS 2026-12-14]`. Checked in both directions against the sheet (`wall-door-verification.md`); a wall that stops at a door jamb is a gap, and a wrong wall carries its rooms, floors and doors with it.
+
 ## 7. Checks
-`model-validation.md` checks 3–8, 15–17 and 20 implement these rules. `[OPEN]` a read-only checker script (`scripts/revit/check_building_logic.cs`): inserts hosted/cutting/within length, wall end gaps, floors outside walls. Write and test it on a scratch model.
+`model-validation.md` checks 3–8, 15–17, 20 and 23–27 implement these rules. `[OPEN]` a read-only checker script (`scripts/revit/check_building_logic.cs`): inserts hosted/cutting/within length, wall end gaps, floors outside walls. Write and test it on a scratch model.
 
 ## Related
 `walls.md`, `facade.md`, `openings-placement.md`, `floors.md`, `ceilings.md`, `roofs.md`, `model-validation.md`.

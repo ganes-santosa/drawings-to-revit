@@ -1,6 +1,6 @@
 # HANDOFF — where we left off
 
-Last updated: 2026-12-02 (both RSUD improvement briefs integrated; see the section below) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
+Last updated: 2026-12-14 (RSUD walls and doors field note integrated; see the section below; earlier: both RSUD improvement briefs, 2026-12-02) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
 - Git remote `origin` = `https://github.com/ganes-santosa/drawings-to-revit.git` (GitHub repo renamed from `str-to-revit` on 2026-11-25; the old address redirects).
 - Local folder: rename `D:\Outpost\Coding\str-to-revit` → `D:\Outpost\Coding\drawings-to-revit` is pending; it was blocked while a session had it open. The old `ars-to-revit` folder's `samples` junction points at the old path.
 
@@ -8,6 +8,18 @@ Last updated: 2026-12-02 (both RSUD improvement briefs integrated; see the secti
 - `ars-to-revit` copied in byte-identical from `D:\Outpost\Coding\ars-to-revit` (commit 6dc17fe; its GitHub repo `ganes-santosa/ars-to-revit` and the local folder were left untouched). Whether to archive that repo is the user's call.
 - `shared/` holds the one original of: `find_schedules.py` (one engine, `--discipline str|ars`; both rankings regression-tested unchanged on DRC and KPwBI), `check_skill.py`, `pdf_calibrate.py`, `scripts/revit/find_duplicates.cs`, the RFI template and **one project log template for both disciplines**. `tools/sync_shared.py` copies them into both skills; `--check` verifies and runs both checkers.
 - Done 2026-12-02: the Revit bridge behaviour of both skills is merged into `shared/references/revit-bridge.md`. Candidates to share next (need a careful content merge, not a copy): units/coordinates/levels in both `project-setup.md`, modal-dialog rows in both `troubleshooting.md`.
+
+## RSUD field note: interior walls and doors (2026-12-14, cloud session, branch `claude/project-thread-pyq200`)
+The RSUD Cakung ARS agent handed over a brief from its Lantai 1 interior pass: the first wall pass was read at overview scale and was "very far from as drawn"; a second pass with vector measurement, a two-way diff and zoomed overlay tiles fixed the floor.
+- **New ARS reference `wall-door-verification.md`**, route `wallcheck` (also loaded by `walls`, `openings`, `openings-place`): the mandatory loop (baseline → calibrate/extract → export → forward diff → openings and doors → reverse diff → small batches → dependent sweep), the 15 mm/px rule, gates W1–W4, the "what is drawn" table.
+- **New ARS tool `scripts/wall_door_check.py`** (11 subcommands, self-test on both PDF libraries). Checked on the real RSUD door plan and the session's exports, **without Revit**: 201 tags, 176 openings, door plan balances at 201, reverse diff reproduces the session's duplicates. Numbers in the reference §8.
+- **New Revit scripts, not run:** `scripts/revit/export_level.cs`, `door_convention.cs`.
+- Shared: `pdfio.py` (`paths()`, clipped `render`), `revit-bridge.md` §4 and §9, project log template.
+- Rules: SKILL.md rule 14, report always lists "not as drawn / not modelled", `model-validation.md` #23–27, `building-logic.md` rule 11.
+- Evidence: `assets/field-reports/2026-12-14-rsud-cakung-ars-walls-doors.md`. The session's 12 scripts are on the PC in `E:\TENDER 2026\RSUD CAKUNG\context\exports\ars\l1_pass_scripts\` (not in the repo).
+- **Not done:** the brief's acceptance test (RSUD Lt1 from the 2026-11-30 model state); nothing run in Revit; no second project (thresholds, mask colour, tag size are RSUD's); angled and arc walls are not diffed.
+- **First things to run in Revit on a scratch model:** `export_level.cs` on a level with walls and doors (then `wall_door_check.py baseline / forward / reverse / tile` on it), `door_convention.cs` on one pilot door.
+- Open on the RSUD model itself (the modelling agent's task): Lt1 east toilet cubicles, about 40 doors (sliding, hermetic, glazed fronts), Dekontaminasi partitions, MRI lining walls, floors not re-cut around the walls added 12-10, west stair walls 200–250 mm off; Lt2–Lt6 not run.
 
 ## RSUD improvement briefs (2026-12-02, cloud session, branch `claude/project-thread-66wt6o`, one pull request)
 The RSUD Cakung modelling agent handed over two briefs. The user asked to integrate them one by one, committed separately in one pull request (the user's go-ahead to commit and push to that branch).
@@ -65,7 +77,7 @@ The RSUD Cakung modelling agent handed over two briefs. The user asked to integr
 ## ARS skill (`ars-to-revit`)
 
 ### What exists
-- v0.1.0: `SKILL.md` (rules, 15 routes, preferences), 14 references + template, 4 workflows, scripts (shared ones), assets (project log / RFI / type catalog templates, empty `field-reports/`, `legacy/`). Details: its `DEVLOG.md`.
+- v0.1.0 + unreleased work: `SKILL.md` (rules, 21 routes, preferences), 14 references + template, 4 workflows, scripts (shared ones), assets (project log / RFI / type catalog templates, empty `field-reports/`, `legacy/`). Details: its `DEVLOG.md`.
 - **Focus:** setup, walls, floors, ceilings, roofs, `openings-create` (door/window families from the schedule), `openings-place` (placement), `openings` = both in order, `facade`, `envelope`, `signage`, `coverage`, `revise` (2026-12-02).
 - Legacy KPwBI architectural skill archived byte-identical + item map (`assets/legacy/README.md`); content tagged `[IMPORTED KPwBI-ARS]`.
 
@@ -81,7 +93,8 @@ The RSUD Cakung modelling agent handed over two briefs. The user asked to integr
 
 ### What is proven vs not
 - **Verified:** skill syntax; `check_skill.py`; `find_schedules.py` on KPwBI; family creation from templates, type creation and door/window placement with cut checks (above); `say_hello` blocks on its modal dialog.
-- **Never run here:** walls, floors, ceilings, roofs in Revit; `pdf_calibrate.py` on a real sheet (self-test only). Facade rules and `host_to_glass_plane.cs` were run on RSUD by the modelling agent.
+- **Run by the RSUD agent 2026-12-10 / 12-14, not here:** the wall and door loop on Lantai 1 (72 walls added, 159 doors placed, 12 walls corrected).
+- **Never run here:** walls, floors, ceilings, roofs in Revit; `export_level.cs`, `door_convention.cs`; `pdf_calibrate.py` on a real sheet (self-test only). Facade rules and `host_to_glass_plane.cs` were run on RSUD by the modelling agent.
 
 ### Next steps (in order)
 1. Decisions waiting on the user: finishes as wall layers vs separate walls; B-150 / C thickness (RFI-W01/W02); lobby glazing (D57/D58/D60), GP partitions, AW29 as curtain walls?; screens K01/J01/J02 parked?

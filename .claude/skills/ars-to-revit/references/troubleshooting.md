@@ -57,6 +57,17 @@
 | Old wall deleted, new wall missing | Reused the deleted wall's Curve in the same call | Numbers first, new lines from numbers | envelope §3 | [VERIFIED RSUD-ARS 2026-12-02] |
 | Wall end jumps back after a trim | Auto-join | Disallow the join at that end first | envelope §2 | [VERIFIED RSUD-ARS 2026-12-02] |
 | Script read an old version of a file just written | Device bridge commit not yet visible to Revit | Wait; check the line count | revit-bridge §9 | [VERIFIED RSUD-ARS 2026-12-02] |
+| Superimposed plan shows the model "very far from as drawn" | Walls read at overview scale, never checked back against the sheet | Two-way diff + tiles at ≤ 15 mm/px | wall-door-verification §2–3 | [VERIFIED RSUD-ARS 2026-12-14] |
+| Wall where nothing is drawn, past its drawn end, or through an open passage | Only "drawn → modelled" was checked | Reverse diff; decision tile per hit | wall-door-verification step 5 | [VERIFIED RSUD-ARS 2026-12-14] |
+| Interior doors almost all missing | Never counted against the tags; no opening detection | Tag count; white masks + tag contact sheet + match | wall-door-verification step 4 | [VERIFIED RSUD-ARS 2026-12-14] |
+| Door tags unreadable by OCR | Lettering is vector outlines in a heavy pen | Redraw the strokes thin on a contact sheet (`wall_door_check.py tags`) | wall-door-verification step 4 | [VERIFIED RSUD-ARS 2026-12-14] |
+| "Insert conflicts with joined wall" on many doors | Schedule width wider than the drawn opening | One question with counts before placing | openings-placement B2b 4b | [VERIFIED RSUD-ARS 2026-12-14] |
+| Door missing after commit | Wider than its short host wall | Host length ≥ width + 2 × 100 mm | openings-placement B2b 4c | [VERIFIED RSUD-ARS 2026-12-14] |
+| New wall right beside an existing one | Drawn wall already modelled on its other face | Parallel-duplicate pre-check on the plan | wall-door-verification step 4 | [VERIFIED RSUD-ARS 2026-12-14] |
+| Position off by about 1 m | Coordinate or candidate number read off an image | Coordinates from the data; select by coordinate window | wall-door-verification §2 | [VERIFIED RSUD-ARS 2026-12-14] |
+| Room, floor or floor strip in the wrong place after a wall fix | Built on the wrong wall | Dependent sweep | wall-door-verification step 7 | [VERIFIED RSUD-ARS 2026-12-14] |
+| Every call times out | Modal dialog open; the timed-out change usually committed | Do not resend; verify by Mark; user reads the dialog | revit-bridge §4 | [VERIFIED RSUD-ARS 2026-12-14] |
+| File written, old content read | Bridge re-sent the first content of a known path | New file name every time | revit-bridge §9 | [VERIFIED RSUD-ARS 2026-12-14] |
 
 Parked topics (facade niches F1, F13, F14, F20, F21; site toposolids F30; doc tool F34) stay in `assets/legacy/` until those routes exist.
 
