@@ -1,7 +1,7 @@
 # Built-in furniture families — from the detail to a placeable type (OST_Casework)
 
 > Legend: `[VERIFIED src]` `[IMPORTED ARS]` `[EXPERIMENTAL]` `[THEORY]` `[LIMIT]` `[OPEN]` `[CONTESTED]` (SKILL.md §7).
-> Last reviewed: 2026-12-15 · Revit tested: **none yet for casework**. `[IMPORTED ARS]` lines were run on door/window families (Revit 2026 scratch project, 2026-11-25) and signage (RSUD, 2026-12-02); source `ars-to-revit/references/openings-families.md`, `signage.md`.
+> Last reviewed: 2026-12-15 · Revit tested: Revit 2026, one fixed-size LOD 400 family (CB-1) built, loaded, placed and read back; flexing, materials and wall hosting not yet. `[IMPORTED ARS]` lines were run on door/window families (Revit 2026 scratch project, 2026-11-25) and signage (RSUD, 2026-12-02); source `ars-to-revit/references/openings-families.md`, `signage.md`.
 > This file is **Stage A** of `workflows/full-modeling-workflow.md`. Placement (Stage B): `casework-placement.md`.
 
 ## 1. Scope
@@ -30,12 +30,22 @@ The BI Modern Office built-ins are **not boxes with a few sizes**. Almost every 
 - **Few flexing parameters:** overall Width (the fillers stretch, bays keep their sizes), overall Height (the adjuster or fixed panel stretches), Depth. Flex test = the fillers and adjuster move, every bay stays put.
 - The table needs more than bays and tiers `[VERIFIED BI-MO 2026-12-15, drawings only]`: a base offset (hung vanity at 230, kerb under LVT.C-2), a depth per bay (600 / 450 in CB.C-5A, 240 mirror cabinets), a second leg (L-shaped PTR.C-2A), a back face (CB.C-4B), and bays that are empty floor (fridge space in PTR.C-3). Mirrored codes (`'`) = the same table read right to left: one generator call with a mirror flag, still its own type.
 - Single-module items repeated along a wall (lockers CBL-1, filing CB-1) are one family placed N times, not one long family.
-- Detail level "envelope" = one block per tier zone; "fronts" = one panel per cell with the door lines; "as detailed" adds shelves and the 20 grooves.
+- The generator takes the LOD (SKILL.md §4): 200 = one block; 300 = one block per tier zone and one panel per cell; 350 adds fillers, adjusters and spaces; 400 = every panel as its own solid.
 
 ### The casework template, read through the bridge `[VERIFIED 2026-12-15, Revit 2026, template opened and closed unsaved]`
 - `app.FamilyTemplatePath` on the BI Modern Office PC = `E:\Program Files\Autodesk\RVT 2026\Family Templates`; `English\Metric Casework.rft`, `Metric Casework wall based.rft`, `Metric Furniture.rft`, `Metric Generic Model.rft` all exist there (another PC had them on `D:\ProgramData`: always ask the API, never hard-code).
 - `Metric Casework.rft`: category Casework, placement `OneLevelBased`. **Type parameters already there: Width, Depth, Height, Default Elevation** (+ Finish, Construction Type and the identity set). Reference planes: `Back` (y = 0), `Front` (y = −600), `Left` (x = −405), `Right` (x = +495), `Center (Left/Right)` (x = +45), `Top` (z = 900), and an unnamed one. Labelled dimensions Width, Depth, Height already drive them: do not add second ones. Origin = back face, so the insertion point is on the wall line. **The template is not centred on x = 0** (Left −405, Right +495): read the plane positions before placing geometry.
 - Views: plan `Ref. Level`, elevations `Back`, `Front`, `Left`, `Right`, 3D `View 1`. Subcategories: only `Elevation Swing` and hidden lines, so carcass / top / fronts / plinth / glass subcategories must be created.
+
+### Pilot result: CB-1 filing cabinet at LOD 400 `[VERIFIED 2026-12-15, Revit 2026, BI Modern Office model]`
+Script `scripts/revit/family_casework_from_parts.cs` (a parts table: name; subcategory; x0; x1; d0; d1; z0; z1 in mm from the left end, the back face and the floor).
+- One call: new family document from `Metric Casework.rft`, type created, Width / Depth / Height set, planes read, **17 extrusions** (2 sides, back, bottom, mid and top panels, groove rail, 4 shelves, plinth, adjuster, 4 doors) on 5 new subcategories, commit, `SaveAs`, `Close`. About 480 KB, under a second.
+- Second call: `LoadFamily` into the project, activate, Type Mark = code, Type Comments = sheet + provenance + LOD. Third call: `NewFamilyInstance(point, symbol, level, NonStructural)`. Fourth call: read back.
+- Read-back: category Casework, bounding box **1000 × 500 × 2700** exact, 17 solids, each with its drawn size and height (doors 500 × 20 × 780 at 100 and 500 × 20 × 1770 at 900, shelves at 500 / 1338 / 1776 / 2214, plinth 1000 × 20 × 100, adjuster 1000 × 15 × 30 at 2670), subcategory kept on every solid.
+- After `Width` is set to 1000 the template planes sit at Left −455, Right +545: **x must be measured from the `Left` plane**, y from `Back` going negative.
+- What the sheet gave and what it did not: outer sizes, door heights, shelf spacings, plinth, adjuster and panel build-up (18 + 3) are written. **Not written:** back panel thickness, shelf depth (scaled 440), whether sides run to the floor, door gaps, the groove rail section. These were built as scaled or assumed and marked LOW; at LOD 400 they are questions for the designer, not facts.
+- The shelf chain is 2 mm over: 120 + 380 + 20 + 380 + 20 + 4 × 418 + 3 × 20 + top 20 = 2672 against 2670 under the adjuster. Built with the top panel at 2650–2670 (top space 416).
+- Limits of this first version: fixed size (nothing flexes: fine for codes built as drawn, not yet for `VOS` widths), no materials assigned (subcategories only), no hardware (hinges, lock, shelf pins), rectangular parts only.
 
 ### Decisions to settle in Revit `[OPEN]`
 - **Template and hosting.** Candidates: `Metric Casework.rft` (stands on a level, free to move) and `Metric Casework wall based.rft` (hosted on a wall face). Proposed default `[THEORY]`: **level-based**, positioned against the wall by coordinates, because a wall-hosted item is lost or orphaned when its wall is deleted and rebuilt (the ARS workflow rebuilds walls) and cannot host on a linked model's wall. Test both on one cabinet before fixing the default.

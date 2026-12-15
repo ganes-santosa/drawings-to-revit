@@ -11,7 +11,7 @@ Fixed to the building and made to measure: it has its own detail drawing and usu
 - **Find them:** `python ${CLAUDE_SKILL_DIR}/scripts/find_schedules.py <folder|pdf> --sheets --discipline ars` prints the sheet map; search it for the words above. The schedule finder has no furniture ranking yet `[OPEN]`: add one to `shared/scripts/find_schedules.py` after the first two real sets.
 - **One item, several views:** plan (width and depth chains), front elevation (height chain, door and drawer divisions), section (depth, top thickness, plinth, shelf levels), sometimes an axonometric and material notes. Views of one item may sit on different sheets.
 - **Where it stands:** interior layout plans, enlarged room plans (`DENAH INTERIOR`, `DENAH FURNITURE`, `DENAH PERLETAKAN`), interior elevations of the room.
-- **Sets with no interior details** (tender sets often stop at the architectural plan): the item is only an outline on the plan. Then it is `MEASURED`, `LOW CONFIDENCE`, envelope detail level only, and the missing detail is an RFI.
+- **Sets with no interior details** (tender sets often stop at the architectural plan): the item is only an outline on the plan. Then it is `MEASURED`, `LOW CONFIDENCE`, LOD 200 only, and the missing detail is an RFI.
 
 ## 2b. What the BI Modern Office set shows `[VERIFIED BI-MO 2026-12-15]`
 - **The set itself splits the furniture:** folders and drawing lists `Built-in Furniture` (sheets `F.xx`), `Loose Custom Furniture` (`FC.xx`: sofa, meja, credenza) and a separate loose buy-out package. Follow the set's own split before applying §1.

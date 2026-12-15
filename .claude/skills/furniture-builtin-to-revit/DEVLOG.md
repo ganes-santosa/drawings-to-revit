@@ -2,6 +2,11 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — LOD asked first; first family built and placed (CB-1 pilot)
+- User rule: the skill asks the target LOD before building (SKILL.md §4 table: 200 / 300 / 350 / 400; no answer = 300). Replaces the three "detail levels".
+- `scripts/revit/family_casework_from_parts.cs`: one fixed-size Casework family from a parts table. Run for CB-1 in the user's BI Modern Office model on their instruction: family saved, loaded, one instance placed off the floor plate (Mark `CB-1/PILOT`), read back exact. Nothing existing was changed or deleted.
+- Open: flexing fillers for `VOS` widths, materials per code, hardware, non-rectangular parts, hosting choice, the catalog-row-to-parts step (parts were written by hand for the pilot).
+
 ## 2026-12-15 — first Revit contact (read-only)
 - Casework template opened through the bridge and closed unsaved: parameters, planes, views recorded in `casework-families.md` A5 (`[VERIFIED 2026-12-15]`).
 - Read-only inventory of the user's existing BI Modern Office model: `casework-placement.md` B0 "starting from an existing model" added. Nothing was written to the model.

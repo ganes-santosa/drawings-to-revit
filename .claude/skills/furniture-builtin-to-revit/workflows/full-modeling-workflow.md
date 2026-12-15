@@ -10,7 +10,7 @@ Stage C  CLOSE-OUT  log, learn, report
 ```
 
 ## Stage 0 — Scope and prerequisites
-1. Scope from the task text: which items, rooms, levels. Detail level asked once and recorded (SKILL.md §4).
+1. Scope from the task text: which items, rooms, levels. **Target LOD asked first and recorded** (SKILL.md §4).
 2. Project log: `<drawing set folder>\_log\project-log.md`, shared with the other skills. Reuse its setup (units, levels, grids, coordinates); do not redo it.
 3. **Right model:** the user has named the Revit model; `document.Title` matches. Family building alone may use a scratch project.
 4. Family folder: ask at first use; default `<repo>/families/Casework/` (git-ignored). Template folder: probe, do not assume (`casework-families.md` A5).

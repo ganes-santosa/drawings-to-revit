@@ -1,7 +1,7 @@
 # Built-in furniture placement — against the wall, on the floor, checked for fit (OST_Casework)
 
 > Legend: `[VERIFIED src]` `[IMPORTED ARS]` `[EXPERIMENTAL]` `[THEORY]` `[LIMIT]` `[OPEN]` `[CONTESTED]` (SKILL.md §7).
-> Last reviewed: 2026-12-15 · Revit tested: **none yet**. Everything below is the plan to test on the first real set.
+> Last reviewed: 2026-12-15 · Revit tested: one level-based instance placed and read back (CB-1 pilot, off the floor plate); positions against walls, the fit check and the audit are not tested.
 > This file is **Stage B** of `workflows/full-modeling-workflow.md`. Families (Stage A): `casework-families.md`.
 
 ## 1. Scope
@@ -29,6 +29,7 @@ The **host wall** is the wall the back of the item touches (rule 6 "built-in mea
 
 ## B4–B5. Revit procedure `[THEORY]`
 1. Types passed the A6 gate and were created in an **earlier** call `[IMPORTED ARS]`.
+- An existing model may keep its furniture on an oddly named level: the BI Modern Office model has all 432 furniture items on a level called `Ceiling Plan` at elevation 0. Read the level of the existing items; do not pick a level by name `[VERIFIED 2026-12-15]`.
 2. Pilot one item: `doc.Create.NewFamilyInstance(point, symbol, level, StructuralType.NonStructural)`, rotate about Z, set the offset from the level; read back in a later call: location, rotation, level, offset, bounding box.
 3. Place the rest, one level per call, try/catch per item, Mark + Comments (`<code> | <sheet> | <provenance>`) on every item; return `mark | id | result`.
 - Wall-hosted alternative (only if chosen at A5): `NewFamilyInstance(point, symbol, wall, level, …)`; the host wall must exist in this model, not in a link `[THEORY]`.

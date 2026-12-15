@@ -57,7 +57,7 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 2. **Never silently resolve a conflict** between plan, elevation, section and detail of the same item. Add the dimension chains, log both values with sources, ask or apply §5 *and say so*.
 3. **Label provenance.** Every value is `EXPLICIT`, `DERIVED`, `MEASURED` (scaled from calibrated geometry) or `ASSUMED`. Anything not `EXPLICIT`/`DERIVED` gets `LOW CONFIDENCE` in the type Comments and the log.
 4. **Drawn but undimensioned → model it, then tag it** (`MEASURED`, `LOW CONFIDENCE`). **Not drawn → not modelled.** An item requested from a render only: allowed as a user override, Comments `NOT DRAWN, from render, LOW CONFIDENCE`.
-5. **The outer size and position must be right; the look may be simplified** to the detail level the user chose (§4). Say what was simplified.
+5. **The outer size and position must be right; the look may be simplified** to the LOD the user chose (§4). Say what was simplified.
 6. **Built-in means it fits.** The item is checked against the model it stands in (wall to wall, under the sill, under the ceiling). A misfit is reported with both numbers; the item is not resized to hide it.
 7. **Traceability.** One family type per drawing code, Type Mark = the code, Type Comments = sheet and provenance. Every placed item carries a Mark and Comments.
 8. **No design decisions.** Report suspected drawing errors; do not correct them.
@@ -67,7 +67,16 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 ## 4. General principles
 
 - **Types first, then placement.** Stage A (find the sheets → catalog → build → flex test → gate) before Stage B (instance table with host wall → pilot one → place → audit → gate). `workflows/full-modeling-workflow.md`.
-- **Ask the detail level once per project** and record it: (1) *envelope*: carcass, top and plinth as solid blocks with the right outer sizes; (2) *fronts*: plus door and drawer divisions, open shelves, glass; (3) *as detailed*: plus internal shelves, handles, edge profiles. Default when the user does not answer: (2).
+- **Ask the target LOD first, once per project, before any family is built** (user rule 2026-12-15), and record it in the project log. Offer these, recommended first by what the model is for:
+
+  | LOD | Use | What a family contains |
+  |---|---|---|
+  | 200 | massing, early layout | one block per item, overall W × D × H |
+  | 300 | tender, coordination, renders | blocks per zone (plinth, base, worktop, upper, fixed panel), door and drawer lines, open niches, correct outer sizes |
+  | 350 | coordination with walls, columns, MEP | 300 + fillers, adjusters, column cladding, appliance and fixture spaces, cut-outs |
+  | 400 | shop drawings, fabrication | every panel, shelf, door, plinth, top and groove as its own part with its thickness and material code |
+
+  No answer → 300. Mixed LOD is allowed (say which codes get which). The LOD goes into every type's Comments. A part the drawings do not dimension is never added to reach a LOD: it is listed as missing information (rule 1).
 - **Few supported core families, one type per code** (same user decision as doors and windows, 2026-11-25); items a core family cannot represent are built as one-off families and marked `IMPROVISED`. Which core families exist is decided from the first real drawing set (`references/casework-families.md` A5).
 - **Write to the right model.** Read `document.Title` before every write session. Never test on a model others are working on. Never `say_hello`.
 - **A timeout is not a failure:** wait, re-query, then decide; never re-run a write blindly (`references/revit-bridge.md`).
