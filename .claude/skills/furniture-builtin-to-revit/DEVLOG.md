@@ -2,6 +2,9 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — first loose piece (T-1 high table)
+- `scripts/revit/family_furniture_from_parts.cs` (seed for the loose skill): T-1 built in the Furniture category, loaded, one pilot placed and read back. Lesson in `references/lessons-learned.md`.
+
 ## 2026-12-15 — locker runs replaced
 - On the user's choice (replace all): 6 placeholder locker runs that match the Lantai 5 plan replaced by 39 CBL-1 modules; 4 runs that differ from the plan left. Method in `references/lessons-learned.md`.
 
