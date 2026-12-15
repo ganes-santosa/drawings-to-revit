@@ -2,6 +2,9 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — locker runs replaced
+- On the user's choice (replace all): 6 placeholder locker runs that match the Lantai 5 plan replaced by 39 CBL-1 modules; 4 runs that differ from the plan left. Method in `references/lessons-learned.md`.
+
 ## 2026-12-15 — five more families, first placement from the plan
 - New `scripts/tall_cabinet_parts.py` (self-test reproduces CB-1). Families CB-2, CB.C-5, CBL-1, CBL-2, WD-1 built and loaded in the BI Modern Office model; six CB-1 and one CB-2 placed at grid 16 / D from the Lantai 5 built-in plan. Details and what is open: `references/lessons-learned.md`.
 
