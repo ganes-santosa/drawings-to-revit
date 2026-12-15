@@ -1,0 +1,13 @@
+# Development log
+
+Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
+
+## 2026-12-15 — first drawing set read: BI Modern Office 2B-2C Gedung C (no Revit)
+- 44 sheets `F.01`–`F.06` surveyed, all 31 codes read from their first sheet and catalogued (catalog kept with the project, not in the repo). `drawing-interpretation.md` §2b written from the sheets; `casework-families.md` A5 changed from "two core families" to a **bay-and-tier generator** proposal; catalog template gained `tiers`, `bays`, `chain_check` columns.
+- One level layout PDF looked at (built-in furniture plan page with hexagon code tags). Open: second and third sheets of the multi-sheet codes, positions and counts from the eight level plans, the material book, Gedung D, everything in Revit.
+
+## 2026-12-15 — skeleton (v0.0.1, unreleased)
+- New skill, asked for by the user: furniture family creation, split into built-in (this skill, first) and loose (`furniture-loose-to-revit`, not written yet).
+- `SKILL.md` (11 routes, 10 integrity rules, detail level asked once), `workflows/full-modeling-workflow.md`, `references/drawing-interpretation.md`, `casework-families.md`, `casework-placement.md`, `lessons-learned.md`, `_template.md`, `assets/examples/item-catalog-template.csv`. Registered in `tools/sync_shared.py` (gets the shared scripts, bridge reference, revision workflow and log templates).
+- Family method is `[IMPORTED ARS]` from the door/window and signage work; the rest is `[THEORY]`. **No drawing set read, nothing run in Revit.**
+- Open: template and hosting (level-based vs wall-based), which core families, fit tolerance, audit script, furniture ranking in `find_schedules.py`, sharing the family-building method with `ars-to-revit` through `shared/` (a content merge, not done).

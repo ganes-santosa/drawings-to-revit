@@ -1,6 +1,6 @@
 # HANDOFF — where we left off
 
-Last updated: 2026-12-02 (both RSUD improvement briefs integrated; see the section below) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
+Last updated: 2026-12-15 (built-in furniture skill skeleton added; see its section) · before that 2026-12-02 (both RSUD improvement briefs integrated) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
 - Git remote `origin` = `https://github.com/ganes-santosa/drawings-to-revit.git` (GitHub repo renamed from `str-to-revit` on 2026-11-25; the old address redirects).
 - Local folder: rename `D:\Outpost\Coding\str-to-revit` → `D:\Outpost\Coding\drawings-to-revit` is pending; it was blocked while a session had it open. The old `ars-to-revit` folder's `samples` junction points at the old path.
 
@@ -95,7 +95,18 @@ The RSUD Cakung modelling agent handed over two briefs. The user asked to integr
 
 ---
 
+## Built-in furniture skill (`furniture-builtin-to-revit`), started 2026-12-15
+
+- User request: a family creation skill for furniture, split into **built-in** and **loose**; the user chose built-in first.
+- **What exists:** skeleton v0.0.1: `SKILL.md` (11 routes), one workflow, references `drawing-interpretation.md`, `casework-families.md` (Stage A), `casework-placement.md` (Stage B), catalog template. Registered in `tools/sync_shared.py` (three skills now).
+- **Proven:** nothing for casework. The family method is `[IMPORTED ARS]` (door/window/signage families); everything else `[THEORY]`.
+- **Drawing set (user, 2026-12-15):** `E:\TENDER 2026\BI MODERN OFFICE GEDUNG C\DARI PROYEK BI MO GED 2B & 2C` (Bank Indonesia interior renovation; built-in sheets under `GAMBAR MO2B2C\IFO MO2B2C\IFO - Signed\01. Gedung C\03. Gambar Detail Furniture\01. Built-in Furniture`; the same folder has `02. Loose Custom Furniture` for the sister skill, level layout plans in `01. Denah`, and two `.rvt` layout models). Read so far: all 31 Gedung C codes from their first sheet, one level layout PDF looked at; catalog `bi-mo2b2c-gedC-builtin-catalog.csv` in the project files folder `furniture-builtin-2026-12-15/` (not in the repo). Finding: items are bay-and-tier runs, so the plan is a generator script fed by the catalog, not two core families.
+- **Next steps:** (1) extract positions and counts from the eight level layout plans (tags are outlined; calibrate from the grid), read the extra section sheets; (2) read the casework template in Revit, pilot one cabinet level-based and wall-based, fix the default; (3) decide the core families from real items, write `scripts/revit/family_casework_*.cs`, flex test; (4) placement pilot and the audit script; (5) then start `furniture-loose-to-revit`; (6) later, move the common family-building method into `shared/` (content merge with `openings-families.md`).
+
+---
+
 ## Decisions the user made (keep)
+- **Furniture = two more skills: built-in and loose, built-in first** (2026-12-15).
 - Local development; push only when told; commit only when told. STR version tags v1.0.0, v1.1.0 pushed; leave v1.1.0 as is.
 - **Two skills, one repo, shared scripts in `shared/`** (2026-11-25).
 - **Do not work in Revit on a model other agents use; it is not a reference** (2026-11-24). Never `say_hello`.
