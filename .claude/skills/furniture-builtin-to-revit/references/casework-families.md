@@ -64,6 +64,25 @@ Script `scripts/revit/family_casework_from_parts.cs` (a parts table: name; subca
 9. Reloading a changed family: `LoadFamily` does not overwrite; delete the Family (types and instances go too), load, recreate types, place in a later call.
 - Materials: subcategories per part (carcass, top, fronts, glass) with a material parameter each `[THEORY]`; finish codes from the drawings go in the type's parameters and Comments.
 
+### Known edge cases `[VERIFIED BI-MO 2026-12-15, drawings only; none built]`
+Found by scanning every built-in and loose detail sheet of the BI Modern Office set after the first families. The parts-table method makes boxes with square corners, and `tall_cabinet_parts.py` makes one straight run with one depth and one section. These items need more. Improvise only with the `IMPROVISED` + LOW mark and a log line.
+
+| # | Edge case | Seen on | What is missing |
+|---|---|---|---|
+| 1 | Plan shape is not a rectangle: trapezoid modules set at 45 degrees, rounded corners, rounded leg ends | SF-8 (diamond of 2 bench + 2 table modules + planter on wheels), SF-2 / SF-3 (R100), T-2 (R30 top, R100 legs) | Profile-based parts (a polygon or arc outline per part), rotated parts |
+| 2 | Section changes bay by bay inside one item | CB.C-3 (five sections: painting niche on a 40 x 40 hollow steel frame with LED, shelf bay, wardrobe bay with rail, pants hanger bay) | One section per bay in the catalog, not one per item |
+| 3 | Moving parts: drawers, pull-out racks, flap lids | Pantry PTR items, CR-2 | Drawer box parts; a rule for what LOD 400 shows of runners |
+| 4 | Cut-outs and non-timber tops: sink hole, solid-surface top with upstand | Pantry, lavatory | Void parts; material per part |
+| 5 | Two depths or stepped heights in one item | Pantry (wall cabinets 400 over base 600), CB.C-5A, CR.C-2 (4600 long, steps, printer on top) | Depth and height per bay or per tier |
+| 6 | Bays that are empty on purpose | Fridge / dispenser / mini freezer bays, "access for circulation" | An empty-bay flag, so the gap is not read as a missing part |
+| 7 | Item is mostly not cabinet: steel angle frame 40 x 40 x 4 with tile cladding, mirror doors on a 240 deep cabinet | Lavatory typical details | Steel and finish parts; split with the ARS skill asked |
+| 8 | Built-in that wraps a loose piece | CTR-1 / CTR-1A (100 thick screen around a loose secretary desk, desk drawn dashed) | Build the screen only; the desk belongs to the loose skill |
+| 9 | Things drawn that are not furniture | Backsplash glass or tile (wall finish), TV, smart printer, LED strips | Leave out or ask; never model as cabinet parts |
+| 10 | Upholstery: foam, sloped backrest | SF-2, SF-3, SF-8 | Sloped parts; loose skill |
+| 11 | L-shape, wall-hung, on a kerb, column cladding, finished both sides, VOS widths | PTR.C-2A, LVT.C-1, CB.C-4B and others (catalog) | Already noted in the catalog; not built |
+
+Suggested order to support: 5 and 6 (small change to the generator), then 2, then 3 and 4, then 1 (needs a new profile part kind).
+
 ## A6. Gate
 Per code: type id, W × D × H and part sizes read back from parameters **and** from a placed test instance's bounding box, category = Casework, `symbol.IsActive`, unique Type Mark, type still there in a later call. Report `code | family : type | W×D×H ok | parts ok | id`. **Do not start placement until this passes.**
 

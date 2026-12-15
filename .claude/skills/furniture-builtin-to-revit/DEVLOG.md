@@ -2,6 +2,9 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — edge-case scan of the drawing set
+- All unread built-in and loose sheets looked at; 11 edge cases the current method cannot build recorded in `references/casework-families.md` A5 (Known edge cases). Nothing built.
+
 ## 2026-12-15 — high tables replaced
 - Five `T 1.0001` placeholders replaced by `T-1` (ids 913052-913056) on the user's choice. Per-page calibration lesson in `references/lessons-learned.md`.
 
