@@ -38,7 +38,7 @@ The BI Modern Office built-ins are **not boxes with a few sizes**. Almost every 
 - Views: plan `Ref. Level`, elevations `Back`, `Front`, `Left`, `Right`, 3D `View 1`. Subcategories: only `Elevation Swing` and hidden lines, so carcass / top / fronts / plinth / glass subcategories must be created.
 
 ### Pilot result: CB-1 filing cabinet at LOD 400 `[VERIFIED 2026-12-15, Revit 2026, BI Modern Office model]`
-Script `scripts/revit/family_casework_from_parts.cs` (a parts table: name; subcategory; x0; x1; d0; d1; z0; z1 in mm from the left end, the back face and the floor).
+Script (then `family_casework_from_parts.cs`, now `scripts/revit/family_from_parts_*.cs`, see "Parts table, version 2" below) (a parts table: name; subcategory; x0; x1; d0; d1; z0; z1 in mm from the left end, the back face and the floor).
 - One call: new family document from `Metric Casework.rft`, type created, Width / Depth / Height set, planes read, **17 extrusions** (2 sides, back, bottom, mid and top panels, groove rail, 4 shelves, plinth, adjuster, 4 doors) on 5 new subcategories, commit, `SaveAs`, `Close`. About 480 KB, under a second.
 - Second call: `LoadFamily` into the project, activate, Type Mark = code, Type Comments = sheet + provenance + LOD. Third call: `NewFamilyInstance(point, symbol, level, NonStructural)`. Fourth call: read back.
 - Read-back: category Casework, bounding box **1000 × 500 × 2700** exact, 17 solids, each with its drawn size and height (doors 500 × 20 × 780 at 100 and 500 × 20 × 1770 at 900, shelves at 500 / 1338 / 1776 / 2214, plinth 1000 × 20 × 100, adjuster 1000 × 15 × 30 at 2670), subcategory kept on every solid.
@@ -64,24 +64,46 @@ Script `scripts/revit/family_casework_from_parts.cs` (a parts table: name; subca
 9. Reloading a changed family: `LoadFamily` does not overwrite; delete the Family (types and instances go too), load, recreate types, place in a later call.
 - Materials: subcategories per part (carcass, top, fronts, glass) with a material parameter each `[THEORY]`; finish codes from the drawings go in the type's parameters and Comments.
 
-### Known edge cases `[VERIFIED BI-MO 2026-12-15, drawings only; none built]`
-Found by scanning every built-in and loose detail sheet of the BI Modern Office set after the first families. The parts-table method makes boxes with square corners, and `tall_cabinet_parts.py` makes one straight run with one depth and one section. These items need more. Improvise only with the `IMPROVISED` + LOW mark and a log line.
+### Parts table, version 2 `[VERIFIED 2026-12-15, Revit 2026]`
+One row is one solid. `scripts/parts_table.py` documents and checks the format (`check`, `--selftest`); `scripts/casework_run_parts.py` writes the rows for cabinet runs from a small JSON spec; rows for odd shapes are written by hand.
 
-| # | Edge case | Seen on | What is missing |
-|---|---|---|---|
-| 1 | Plan shape is not a rectangle: trapezoid modules set at 45 degrees, rounded corners, rounded leg ends | SF-8 (diamond of 2 bench + 2 table modules + planter on wheels), SF-2 / SF-3 (R100), T-2 (R30 top, R100 legs) | Profile-based parts (a polygon or arc outline per part), rotated parts |
-| 2 | Section changes bay by bay inside one item | CB.C-3 (five sections: painting niche on a 40 x 40 hollow steel frame with LED, shelf bay, wardrobe bay with rail, pants hanger bay) | One section per bay in the catalog, not one per item |
-| 3 | Moving parts: drawers, pull-out racks, flap lids | Pantry PTR items, CR-2 | Drawer box parts; a rule for what LOD 400 shows of runners |
-| 4 | Cut-outs and non-timber tops: sink hole, solid-surface top with upstand | Pantry, lavatory | Void parts; material per part |
-| 5 | Two depths or stepped heights in one item | Pantry (wall cabinets 400 over base 600), CB.C-5A, CR.C-2 (4600 long, steps, printer on top) | Depth and height per bay or per tier |
-| 6 | Bays that are empty on purpose | Fridge / dispenser / mini freezer bays, "access for circulation" | An empty-bay flag, so the gap is not read as a missing part |
-| 7 | Item is mostly not cabinet: steel angle frame 40 x 40 x 4 with tile cladding, mirror doors on a 240 deep cabinet | Lavatory typical details | Steel and finish parts; split with the ARS skill asked |
-| 8 | Built-in that wraps a loose piece | CTR-1 / CTR-1A (100 thick screen around a loose secretary desk, desk drawn dashed) | Build the screen only; the desk belongs to the loose skill |
-| 9 | Things drawn that are not furniture | Backsplash glass or tile (wall finish), TV, smart printer, LED strips | Leave out or ask; never model as cabinet parts |
-| 10 | Upholstery: foam, sloped backrest | SF-2, SF-3, SF-8 | Sloped parts; loose skill |
-| 11 | L-shape, wall-hung, on a kerb, column cladding, finished both sides, VOS widths | PTR.C-2A, LVT.C-1, CB.C-4B and others (catalog) | Already noted in the catalog; not built |
+| Row | Makes | Use for |
+|---|---|---|
+| `name;sub;x0;x1;d0;d1;z0;z1` | a box | boards, panels |
+| `POLY;name;sub;z0;z1;x,d[,r] ...[|hole]` | a plan outline pushed up; `r` rounds a corner; loops after `|` are holes | trapezoid and angled pieces, rounded tops, worktops with a sink hole |
+| `PROF;name;sub;x0;x1;d,z[,r] ...` | a side-section outline pushed along the length | sloped backrests, coved upstands |
+| `ELEV;name;sub;d0;d1;x,z[,r] ...` | a front outline pushed through the depth | legs with rounded ends, shaped end panels |
+| sub = `VOID` (+ optional `;cut=text`) | a cutter: removed from every solid it touches, or only from parts whose name contains the text | notches, openings in a door, mitred ends of a sloped part |
+| `;mat=Name` at the end | a material with that name on the part | finish codes (LM-2, ST-12, FB-1) |
 
-Suggested order to support: 5 and 6 (small change to the generator), then 2, then 3 and 4, then 1 (needs a new profile part kind).
+Build: `scripts/revit/family_from_parts_1.cs` and `_2.cs` once per Revit session (they only load the builder and the runner into memory, because one call above about 8 KB never starts: `revit-bridge.md` §4), then `family_from_parts_run.cs` with the rows. Many families go in one call (a `FAMILY;template;family;type;W;D;H;folder` row starts each). A table longer than about 6 KB is sent in pieces to a text file (`APPEND`), then built from the file. The run reads every part back: bounding box in the table's own x / d / z and volume in litres. **Compare the volumes with a hand calculation for every shaped part**: that is what caught the wrong corner reading on SF-8.
+
+Facts found while building it:
+- A void made through the API does **not** cut by itself, and `SolidSolidCutUtils` refuses family documents. `Document.CombineElements(solid, void)` cuts. One void can cut several solids. After the cut, the shape lives in the combination, not in the extrusion (the extrusion reads volume 0).
+- A cutter whose box overlaps a part but misses it (it sits in a hole) is tried in a sub-transaction and dropped when the volume does not change.
+- A void has no bounding box: the builder keeps its own.
+- `Metric Furniture.rft` centres the parts on the origin; `Metric Casework.rft` uses the Left and Back planes. The same table builds in both (test families A and B: equal volumes).
+- New materials come in black. Colours and appearance are not set `[OPEN]`.
+- **A rounded corner shared by two mitred modules is not a fillet of the module's own corner.** SF-8: the diamond has R200 corners where two 45 degree tips meet. Rounding each tip with R200 cuts 283 mm off it (seen in the read-back: 1533 wide instead of 2100). Right: the arc is tangent to the outer edge and ends square on the mitre line. Write it as two points: one on the mitre line at `r(sqrt2 - 1)` from the tip, and one on the outer edge at `r - r(sqrt2 - 1)` from the tip carrying the radius.
+
+### Known edge cases and how each is built
+Found by scanning every built-in and loose detail sheet of the BI Modern Office set (2026-12-15). Status: **built** = a real item from the set was built in Revit and read back; **tool tested** = the generator or the format does it and the self-test covers it, no real item built yet.
+
+| # | Edge case | Seen on | How | Status |
+|---|---|---|---|---|
+| 1 | Plan shape is not a rectangle: trapezoid modules at 45 degrees, rounded corners | SF-8, SF-2 / SF-3, T-2 | `POLY` rows; `parts_table.turned_rect()` for a rectangle at any angle; rounded legs in elevation with `ELEV` | built (SF-8 bench and table modules, 6 placed as the diamond) |
+| 2 | Section changes bay by bay | CB.C-3, PTR.C-1 | one bay entry per section in the spec: each bay has its own kind, depth, height, tiers, shelves, rail; frames and panels for niches | built (PTR.C-1: fridge bay, dispenser bay, four different base bays); CB.C-3 itself not read |
+| 3 | Drawers, pull-outs, flap lids | PTR.C-1, CR-2 | bay kinds `drawers` (fronts list, gap), `pullout`, `flap`; a front plus a five-board box each. Runners and hinges are not modelled | built (PTR.C-1: 3 drawers 350 / 180 / 180 with 20 gaps, one pull-out, flap opening cut in a door) |
+| 4 | Cut-outs and other top materials | pantry, lavatory | `tops` with `cutouts` (holes in the `POLY`), `upstand`, `mat`; `VOID` rows for cuts through boards | built (worktop + upstand, door opening by `VOID` with `cut=`); a sink hole only in the test family |
+| 5 | Two depths or stepped heights | PTR.C-1, CB.C-5A, CR.C-2 | several runs with their own `D`, `z0`, `x0`; or `d` / `h` on one bay | built (upper cabinets 600 deep over the fridge, 400 over the counter) |
+| 6 | Bays left empty on purpose | fridge, dispenser, freezer | bay kind `empty`, or leave the gap between runs and add the fixed panels | built (PTR.C-1 fridge and dispenser bays) |
+| 7 | Steel frame with cladding, tile counter | lavatory details | `frames` (posts and rails as square bars) + `panels` with a material | tool tested |
+| 8 | Built-in that wraps a loose piece | CTR-1 / CTR-1A | `panels` for the screen only; the desk is a loose family | tool tested |
+| 9 | Things drawn that are not furniture | backsplash, TV, printer, LED | left out and listed in the log; appliances never as cabinet parts | rule |
+| 10 | Upholstery, sloped backrest | SF-2, SF-3, SF-8 | `PROF` for the sloped section, `VOID` wedges for mitred ends, `POLY` seat | built (SF-8 bench: backrest 160 to 80, ends cut at 45 degrees) |
+| 11 | L-shape, wall-hung, on a kerb, finished both sides, VOS widths | PTR.C-2A, LVT.C-1, CB.C-4B | run with `turn` + `at` (L); `z0` > 0 and `plinth` 0 (wall-hung, kerb); `finished_back`; VOS: the width comes from the site or model measurement, then the chain check | tool tested (wall-hung built as the PTR.C-1 upper runs) |
+
+Conflicts found on the two items built, asked, not resolved: **SF-8** plans and elevations give planter 780 and modules 660 deep, sections 1 and 2 give planter 900 and modules 600 (both add up to 2100); built as the plans. **PTR.C-1** bay chain adds up to 3472, the sheet says 3470 "verify on site"; built 3472. Assumed (LOW): SF-8 skirting set back 50, table leg and inner panel thickness as drawn in elevation (50 on the slant, 40), planter tray board 18, wheels and liner not modelled, power bars not modelled; PTR.C-1 upstand thickness 20, flap lid position, drawer boxes, shelf positions from the section dimensions.
 
 ## A6. Gate
 Per code: type id, W × D × H and part sizes read back from parameters **and** from a placed test instance's bounding box, category = Casework, `symbol.IsActive`, unique Type Mark, type still there in a later call. Report `code | family : type | W×D×H ok | parts ok | id`. **Do not start placement until this passes.**

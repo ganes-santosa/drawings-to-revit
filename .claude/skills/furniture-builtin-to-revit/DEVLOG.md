@@ -2,6 +2,12 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — all 11 edge cases: parts table version 2, run generator, three-part build script
+- New `scripts/parts_table.py` (format, checker, helpers, jobs), `scripts/casework_run_parts.py` (runs, bays, tops, frames, panels; replaces `tall_cabinet_parts.py`, CB-1 reproduced), `scripts/revit/family_from_parts_1.cs` (builder), `_2.cs` (runner), `_run.cs` (parameters). Removed: `family_casework_from_parts.cs`, `family_furniture_from_parts.cs`, `tall_cabinet_parts.py` (their work is covered; history in git).
+- Run in Revit 2026: test families `ZZ-TEST-PARTS-V2-A` (casework template) and `-B` (furniture template): 5 solids, 2 voids, 2 cuts, volumes 229 / 3.991 / 24 / 3.446 / 36 l as calculated. Real items: SF-8 bench, table, planter; PTR.C-1. Loaded and placed as pilots, two check views, pictures looked at.
+- Not run: `frames`, L-shape `turn`, `finished_back`, `rail`, per-bay `d` / `h`, `JOBS_FILE` read through the run script itself (the same lines were run by hand), `APPEND` as written in the run script. New material colours not set.
+- Shared: `references/revit-bridge.md` §4 gained the 8 KB limit, the in-memory loader pattern, the step log and the failure handler.
+
 ## 2026-12-15 — edge-case scan of the drawing set
 - All unread built-in and loose sheets looked at; 11 edge cases the current method cannot build recorded in `references/casework-families.md` A5 (Known edge cases). Nothing built.
 
