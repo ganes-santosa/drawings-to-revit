@@ -2,6 +2,9 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — five more families, first placement from the plan
+- New `scripts/tall_cabinet_parts.py` (self-test reproduces CB-1). Families CB-2, CB.C-5, CBL-1, CBL-2, WD-1 built and loaded in the BI Modern Office model; six CB-1 and one CB-2 placed at grid 16 / D from the Lantai 5 built-in plan. Details and what is open: `references/lessons-learned.md`.
+
 ## 2026-12-15 — trial shop drawing of the CB-1 pilot
 - Asked by the user as a try: front elevation, section, plan and 3D of the pilot instance, 10 dimension strings from face references, one A1 sheet `SD-CB-1` at 1:10 in the BI Modern Office model. All values match the parts table. Bridge findings in `references/lessons-learned.md` (`#shopdrawing`). No route or script added yet: one sheet is not a method.
 
