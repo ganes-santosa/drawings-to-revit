@@ -2,6 +2,9 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — trial shop drawing of the CB-1 pilot
+- Asked by the user as a try: front elevation, section, plan and 3D of the pilot instance, 10 dimension strings from face references, one A1 sheet `SD-CB-1` at 1:10 in the BI Modern Office model. All values match the parts table. Bridge findings in `references/lessons-learned.md` (`#shopdrawing`). No route or script added yet: one sheet is not a method.
+
 ## 2026-12-15 — LOD asked first; first family built and placed (CB-1 pilot)
 - User rule: the skill asks the target LOD before building (SKILL.md §4 table: 200 / 300 / 350 / 400; no answer = 300). Replaces the three "detail levels".
 - `scripts/revit/family_casework_from_parts.cs`: one fixed-size Casework family from a parts table. Run for CB-1 in the user's BI Modern Office model on their instruction: family saved, loaded, one instance placed off the floor plate (Mark `CB-1/PILOT`), read back exact. Nothing existing was changed or deleted.
