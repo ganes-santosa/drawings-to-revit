@@ -22,8 +22,10 @@ All coordinates are PDF points, origin top-left, y down (the pdfplumber conventi
                     part, so a 3 mm/px detail tile does not render the whole sheet
   pdfio.page_count(path)
 
-Known limit: pages stored with /Rotate are read in the stored orientation by PyMuPDF's
-vector calls; render such a page and check before trusting coordinates.
+Pages stored with /Rotate: vectors are returned in the DISPLAYED orientation on both libraries
+(PyMuPDF's stored-orientation vectors are turned with page.rotation_matrix; checked 2026-12-15 on a
+/Rotate 270 sheet, BRIN A-016: same bounds and segment counts as pdfplumber).  Text on such a page
+is not checked: render and compare before trusting text coordinates.
 """
 import os, re
 
@@ -119,6 +121,27 @@ class Page:
     def _drawings(self):
         if self._draw is None:
             self._draw = self._pg.get_drawings()
+            if self._pg.rotation:                          # PyMuPDF returns vectors of a /Rotate page in the STORED orientation:
+                m = self._pg.rotation_matrix               # bring them into the displayed one, as pdfplumber and render() give
+                out = []
+                for d in self._draw:
+                    items = []
+                    for it in d["items"]:
+                        if it[0] == "l":
+                            items.append(("l", it[1] * m, it[2] * m))
+                        elif it[0] == "c":
+                            items.append(("c", it[1] * m, it[2] * m, it[3] * m, it[4] * m))
+                        elif it[0] == "re":
+                            items.append(("qu", it[1].quad * m) + tuple(it[2:]))
+                        elif it[0] == "qu":
+                            items.append(("qu", it[1] * m) + tuple(it[2:]))
+                        else:
+                            items.append(it)
+                    d = dict(d); d["items"] = items
+                    if d.get("rect") is not None:
+                        d["rect"] = (d["rect"].quad * m).rect
+                    out.append(d)
+                self._draw = out
         return self._draw
 
     def segments(self):

@@ -6,6 +6,7 @@ Order of use (references/wall-door-verification.md).  All coordinates are plan m
 from scripts/revit/export_level.cs; the calibration from pdf_calibrate.py (bubbles --save, then check).
 
   extract  PDF PAGE --cal cal.json --out sheet.json [--box X0 Y0 X1 Y1] [--tag-diam LO HI] [--mask-rgb 1,1,1]
+           [--column-rgb 1,0,1 --column-rgb 0,0,1]   (fill or pen colour of the column symbols, repeatable)
            Read the sheet once: axis-aligned line segments, white opening masks, door-swing arcs, tag
            circles with the glyph strokes inside them, pen-weight histogram.
   baseline MODEL [--tags tags.txt]
@@ -28,6 +29,10 @@ from scripts/revit/export_level.cs; the calibration from pdf_calibrate.py (bubbl
            the drawn opening, host long enough.  Everything not placeable is LISTED with its reason.
   reverse  sheet.json MODEL [--open open.txt] --out reverse.txt [--interior IN,SP]
            Modelled but not drawn: unsupported stretches, face coverage, parallel duplicates.
+  tablecheck sheet.json TABLE [--columns MODEL] [--open open.txt] --out tablecheck.txt
+           Gate W0, BEFORE placing: the wall table (rows in the export format) against the sheet.  COLUMN
+           rows (inside a column box or its casing), UNDRAWN rows, SAMEKIND pairs closer than 120 mm, GAP
+           stretches bridged without a drawn opening.  Exits 2 when the table must not be placed.
   actions  MODEL --acc acc.txt [--open match.txt] --out actions.txt
            Wall plan: new walls, extensions and bridges across openings, with the parallel-duplicate
            pre-check run on the plan BEFORE anything is created.
@@ -35,7 +40,7 @@ from scripts/revit/export_level.cs; the calibration from pdf_calibrate.py (bubbl
            [--cand cand.txt] [--open match.txt|open.txt] [--tags tags.txt] [--ids] --out tile.png
            Sheet crop with its own mm ruler and the model drawn translucently on top.  Refuses anything
            coarser than 15 mm/px unless --overview (stamped ORIENTATION ONLY).  --grid makes the full
-           review set.  One extent per image: never montage tiles of different scales.
+           review set and <out>_tiles.txt, the list to fill in while reading (gate W4).  One extent per image: never montage tiles of different scales.
   --selftest   synthetic sheet + model with planted faults, on every installed PDF library.
 
 Model file (export_level.cs):   W|id|x0|y0|x1|y1|width|kind|L or A|mark|inserts|...
@@ -153,7 +158,7 @@ def flatten(items, n=8):
     return pts
 
 
-def extract(pdf, page, cal, box=None, tag_diam=None, mask_rgb=(1.0, 1.0, 1.0), axis_tol=12.0, min_seg=80.0, glyph_max=700.0):
+def extract(pdf, page, cal, box=None, tag_diam=None, mask_rgb=(1.0, 1.0, 1.0), axis_tol=12.0, min_seg=80.0, glyph_max=700.0, col_rgbs=()):
     import pdfio
     pg = pdfio.Page(pdf, page)
     paths = pg.paths()
@@ -162,6 +167,7 @@ def extract(pdf, page, cal, box=None, tag_diam=None, mask_rgb=(1.0, 1.0, 1.0), a
     inbox = lambda x, y: box is None or (box[0] <= x <= box[2] and box[1] <= y <= box[3])
     H, V, masks, arcs, circ, pens = [], [], [], [], [], collections.Counter()
     small = []                                             # (bbox pt, path) of small paths: glyph candidates
+    colraw = []                                            # bboxes of paths in a column colour (--column-rgb)
     for p in paths:
         pts = [M(q) for q in p["pts"]]
         xs, ys = [q[0] for q in pts], [q[1] for q in pts]
@@ -169,6 +175,10 @@ def extract(pdf, page, cal, box=None, tag_diam=None, mask_rgb=(1.0, 1.0, 1.0), a
         if not inbox((x0 + x1) / 2, (y0 + y1) / 2):
             continue
         bw, bh = x1 - x0, y1 - y0
+        if col_rgbs and any(col is not None and any(all(abs(col[i] - rgb[i]) < 0.02 for i in range(3)) for rgb in col_rgbs) for col in (p["fill"], p["stroke"])):
+            if max(bw, bh) < 1500:
+                colraw.append([x0, y0, x1, y1])
+            continue                                       # a column symbol: its flange lines are not wall lines
         white = p["fill"] is not None and all(abs(p["fill"][i] - mask_rgb[i]) < 0.01 for i in range(3))
         if white and not p["curved"]:                      # a mask is a filled rectangle, usually drawn as two triangles
             chain, chains = [], []
@@ -229,8 +239,24 @@ def extract(pdf, page, cal, box=None, tag_diam=None, mask_rgb=(1.0, 1.0, 1.0), a
         else:
             uniq.append(m)
     uniq = [tuple(round(v) for v in u) for u in uniq]
+    cols, grew = [], True                                  # column symbols: cluster the coloured paths that touch (within 60 mm)
+    for b in sorted(colraw):
+        for u in cols:
+            if b[0] <= u[2] + 60 and b[2] >= u[0] - 60 and b[1] <= u[3] + 60 and b[3] >= u[1] - 60:
+                u[0], u[1], u[2], u[3] = min(b[0], u[0]), min(b[1], u[1]), max(b[2], u[2]), max(b[3], u[3]); break
+        else:
+            cols.append(list(b))
+    while grew:
+        grew = False
+        for i, u in enumerate(cols):
+            for v in cols[i + 1:]:
+                if v[0] <= u[2] + 60 and v[2] >= u[0] - 60 and v[1] <= u[3] + 60 and v[3] >= u[1] - 60:
+                    u[0], u[1], u[2], u[3] = min(v[0], u[0]), min(v[1], u[1]), max(v[2], u[2]), max(v[3], u[3]); cols.remove(v); grew = True; break
+            if grew:
+                break
+    cols = [tuple(round(v) for v in u) for u in cols if 80 <= u[2] - u[0] <= 1500 and 80 <= u[3] - u[1] <= 1500]
     return dict(pdf=os.path.basename(str(pdf)), page=page, mm_per_pt=cal.mm_per_pt(), box=box, H=sorted(set(H)), V=sorted(set(V)),
-                masks=uniq, arcs=arcs, tags=tags, tag_diam=list(tag_diam) if tag_diam else None,
+                masks=uniq, cols=cols, arcs=arcs, tags=tags, tag_diam=list(tag_diam) if tag_diam else None,
                 pens=sorted(pens.items(), key=lambda kv: -kv[1])[:12])
 
 
@@ -242,12 +268,14 @@ def load_sheet(path):
 def cmd_extract(n):
     from pdf_calibrate import calib
     rgb = tuple(float(v) for v in n.mask_rgb.split(","))
-    sh = extract(n.pdf, n.page, calib(n.cal, n.page), n.box, n.tag_diam, rgb)
+    crgb = [tuple(float(v) for v in c.split(",")) for c in (n.column_rgb or [])]
+    sh = extract(n.pdf, n.page, calib(n.cal, n.page), n.box, n.tag_diam, rgb, col_rgbs=crgb)
     with open(n.out, "w", encoding="utf-8") as f:
         json.dump(sh, f)
     sx, sy = sh["mm_per_pt"]
     print(f"{n.out}: H {len(sh['H'])}, V {len(sh['V'])} segments | white masks {len(sh['masks'])} | arcs {len(sh['arcs'])} | "
-          f"tag circles {len(sh['tags'])} (diameter {sh['tag_diam']} mm)")
+          f"tag circles {len(sh['tags'])} (diameter {sh['tag_diam']} mm) | column symbols {len(sh['cols'])}"
+          + ("" if crgb else " (no --column-rgb given: columns drawn on this sheet are NOT masked)"))
     print(f"scale {sx:.2f} x {sy:.2f} mm/pt | pens (pt: paths) {sh['pens'][:6]}")
     print(f"a pen of {sh['pens'][0][0]} pt prints {sh['pens'][0][0] * sx:.0f} mm wide at this scale: line weight cannot separate a wall from a counter")
 
@@ -598,6 +626,93 @@ def cmd_reverse(n):
     print("modelled on one face of a thick wall. Read a decision tile per hit and measure the drawn wall end before cutting.")
 
 
+# ---------------------------------------------------------------------------------------------- tablecheck
+def tablecheck(sheet, W, C, O, col_pad=130.0, col_len=900.0, col_frac=0.6, min_support=0.5, same_gap=120.0, min_gap=350.0):
+    """Gate W0, on the wall TABLE before anything is placed (same row format as the export).
+    COLUMN   a short row lying inside a structural column box + its casing: a column drawn, not a wall
+    UNDRAWN  less than `min_support` of the row (outside column boxes and opening masks) has a drawn line
+    SAMEKIND two rows of the SAME kind, parallel, closer than `same_gap`: one wall detected twice, or two
+             layers of a build-up given one type (read the hatch under each row's own line)
+    GAP      a stretch with no drawn line and no opening mask: a wall bridged across something that is
+             not a drawn door or window (equipment, lockers, an open passage, a column box)
+    BRIN Laboratorium 2026-12-15: 357 + 8 of 927 placed rows were COLUMN / UNDRAWN, 39 SAMEKIND."""
+    L = {"H": [tuple(a[:3]) for a in sheet["H"]], "V": [tuple(a[:3]) for a in sheet["V"]]}
+    out = []
+    S = [w for w in W if w["k"]]
+    colrows = set()
+    for w in S:
+        k, c, s, e = w["k"], w["c"], w["s"], w["e"]
+        inside = []
+        for b in C:
+            lo, hi = (b[0], b[2]) if k == "H" else (b[1], b[3])
+            plo, phi = (b[1], b[3]) if k == "H" else (b[0], b[2])
+            if plo - col_pad <= c <= phi + col_pad and hi + col_pad > s and lo - col_pad < e:
+                inside.append((max(s, lo - col_pad), min(e, hi + col_pad)))
+        incol = (e - s) - sum(q - p for p, q in gaps_in(s, e, inside, join=0.0, min_gap=0.0)) if inside else 0.0
+        if e - s < col_len and incol >= col_frac * (e - s):
+            out.append(("COLUMN", w, s, e, f"{incol / (e - s):.0%} of this {e - s:.0f} mm row lies in a column box + {col_pad:g} mm: a column or its casing, not a wall"))
+            colrows.add(id(w))
+            continue
+        iv = [(a[1] - 60, a[2] + 60) for a in L[k] if a[2] > s and a[1] < e and abs(a[0] - c) <= w["hw"] + 75]
+        op = []
+        for o in O:
+            b = o["b"]
+            if k == "H" and o["hor"] and abs((b[1] + b[3]) / 2 - c) < 200:
+                op.append((b[0] - 80, b[2] + 80))
+            if k == "V" and not o["hor"] and abs((b[0] + b[2]) / 2 - c) < 200:
+                op.append((b[1] - 80, b[3] + 80))
+        free = gaps_in(s, e, inside + op, join=0.0, min_gap=0.0)          # the part that must be drawn
+        need = sum(q - p for p, q in free)
+        bare = [g for p, q in free for g in gaps_in(p, q, iv, join=0.0, min_gap=0.0)]
+        nb = sum(q - p for p, q in bare)
+        if need > 200 and nb > (1 - min_support) * need:
+            out.append(("UNDRAWN", w, s, e, f"{1 - nb / need:.0%} of the row is on a drawn line (outside column boxes and openings): no wall is drawn here"))
+            continue
+        for p, q in bare:
+            if q - p >= min_gap:
+                out.append(("GAP", w, p, q, f"{q - p:.0f} mm with no drawn line and no opening mask: end the wall here unless a door or window is DRAWN in the gap"))
+    S = [w for w in S if id(w) not in colrows]
+    for i, a in enumerate(S):
+        for b in S[i + 1:]:
+            ov = min(a["e"], b["e"]) - max(a["s"], b["s"])
+            if a["k"] == b["k"] and a["kind"] == b["kind"] and abs(a["c"] - b["c"]) < same_gap and ov > 150:
+                out.append(("SAMEKIND", a, max(a["s"], b["s"]), min(a["e"], b["e"]),
+                            f"{abs(a['c'] - b['c']):.0f} mm beside row {b['id']} ({b['mark']}), both {a['kind']}: one wall twice, or two layers with one type"))
+    return out
+
+
+def cmd_tablecheck(n):
+    sheet = load_sheet(n.sheet)
+    W, _D, C, _t = read_model(n.table)
+    if n.columns:
+        C = read_model(n.columns)[2]
+    nstr = len(C)
+    C = list(C) + [tuple(c) for c in sheet.get("cols", [])]
+    O = read_openings(n.open) if n.open else [dict(b=tuple(m), hor=(m[2] - m[0]) > (m[3] - m[1])) for m in openings(sheet)]
+    res = tablecheck(sheet, W, C, O, n.col_pad, n.col_len, 0.6, n.min_support, n.same_gap, n.min_gap)
+    order = {"COLUMN": 0, "UNDRAWN": 1, "SAMEKIND": 2, "GAP": 3}
+    lines = [f"{t}|{w['id']}|{w['mark']}|{w['k']}|{w['c']:.0f}|{p:.0f}|{q:.0f}|{msg}" for t, w, p, q, msg in sorted(res, key=lambda r: (order[r[0]], r[1]["mark"]))]
+    write_lines(n.out, "check|row id|mark|H or V|c|from|to|finding   (table check, gate W0: before placing)", lines)
+    cnt = collections.Counter(r[0] for r in res)
+    rows = {t: len({r[1]["id"] for r in res if r[0] == t}) for t in order}
+    straight = sum(1 for w in W if w["k"])
+    print(f"{n.out}: {straight} straight rows tested against {len(C)} column boxes ({nstr} from the model and its links, {len(C) - nstr} drawn on the sheet), {len(O)} opening masks; NOT tested: {len(W) - straight} rows at an angle or curved")
+    print(f"  COLUMN   {rows['COLUMN']} rows   (delete from the table: columns and casings are not walls)")
+    print(f"  UNDRAWN  {rows['UNDRAWN']} rows   (delete, or show the drawn wall on a detail tile)")
+    print(f"  SAMEKIND {cnt['SAMEKIND']} pairs  (read the hatch under each row at 3-5 mm/px: retype one, or delete one)")
+    print(f"  GAP      {cnt['GAP']} stretches on {rows['GAP']} rows (keep only where a door or window is drawn in the gap; else cut the row)")
+    if not C:
+        print("  NO COLUMN BOXES: export the level first (export_level.cs writes C rows from the model and its links), pass --columns,")
+        print("  or extract the sheet with --column-rgb (the colour of the drawn column symbols).")
+    bad = rows["COLUMN"] + rows["UNDRAWN"] + cnt["SAMEKIND"]
+    if bad or not C:
+        print("GATE W0 FAILED: do not place this table. Fix the rows, write a new table file, run tablecheck again.")
+        if not n.no_fail:
+            sys.exit(2)
+    else:
+        print(f"GATE W0 passed{' with ' + str(cnt['GAP']) + ' gaps to read on tiles' if cnt['GAP'] else ''}. Pilot one wall next.")
+
+
 # ---------------------------------------------------------------------------------------------- actions
 def cmd_actions(n):
     W, D, _C, _t = read_model(n.model)
@@ -819,6 +934,7 @@ def cmd_tile(n):
     base, ext = os.path.splitext(n.out)
     nx, ny = max(1, math.ceil((x1 - x0) / n.grid)), max(1, math.ceil((y1 - y0) / n.grid))
     pad = n.grid * 0.04
+    man = []
     for r in range(ny):
         for c in range(nx):
             b = (x0 + c * n.grid - pad, y1 - (r + 1) * n.grid - pad, x0 + (c + 1) * n.grid + pad, y1 - r * n.grid + pad)
@@ -826,7 +942,9 @@ def cmd_tile(n):
             im = tile(n.pdf, n.page, cal, b, n.mmpx, **kw)
             im.save(name)
             print(f"{name} {im.size[0]}x{im.size[1]} px | box {b[0]:.0f} {b[1]:.0f} {b[2]:.0f} {b[3]:.0f}")
-    print(f"{nx * ny} review tiles at {n.mmpx:g} mm/px: read EVERY one after the last change (gate W4).")
+            man.append(f"{os.path.basename(name)}|{b[0]:.0f}|{b[1]:.0f}|{b[2]:.0f}|{b[3]:.0f}|")
+    write_lines(base + "_tiles.txt", f"tile|x0|y0|x1|y1|read: what differs, or 'as drawn'   (model {os.path.basename(n.model) if n.model else '-'}, {n.mmpx:g} mm/px; gate W4 is open while a line is empty)", man)
+    print(f"{nx * ny} review tiles at {n.mmpx:g} mm/px: read EVERY one after the last change (gate W4) and fill {base}_tiles.txt, one line per tile.")
 
 
 # ---------------------------------------------------------------------------------------------- selftest
@@ -857,6 +975,8 @@ def make_test_sheet(path):
     for _ in range(2):                                     # mask drawn twice, as CAD exports do
         c.rect(X(5940), Y(2000), 120 * S, 900 * S, stroke=1, fill=1)
     c.setStrokeColorRGB(0, 0, 0)
+    c.setFillColorRGB(1, 0, 1); c.rect(X(2000), Y(5800), 400 * S, 400 * S, stroke=0, fill=1)   # a steel column symbol...
+    c.line(X(1950), Y(6230), X(2450), Y(6230)); c.line(X(1950), Y(6350), X(2450), Y(6350))      # ...and one side of its casing box
     p = c.beginPath()                                      # door leaf arc: hinge at (6000, 2000), swings to +x
     p.moveTo(X(6000), Y(2900)); kap = 0.5523 * 900
     p.curveTo(X(6000 + kap), Y(2900), X(6900), Y(2000 + kap), X(6900), Y(2000))
@@ -885,6 +1005,11 @@ def selftest():
                 "W|7|3000|5000|3000|7000|120|IN|L|INVENTED|0\n"     # no drawn wall at all
                 "W|8|6200|3000|6200|7000|120|IN|L|DUPLICATE|0\n"    # 200 mm beside wall 6
                 "W|9|6000|4000|10500|4000|120|IN|L|TOO-LONG|0\n")   # drawn 6000..9000 only
+    table = os.path.join(d, "table.txt")
+    with open(table, "w") as f:
+        f.write(open(model).read()
+                + "W|10|1950|6290|2450|6290|120|IN|L|CASING|0\n"     # the casing of the steel column, detected as a wall
+                + "W|11|6100|3000|6100|7000|120|IN|L|LAYER2|0\n")    # 100 mm beside wall 6, same kind: one wall twice
     ok = 0
     for be in ("pdfplumber", "pymupdf"):
         os.environ["PDFIO_BACKEND"] = be; pdfio.BACKEND = None
@@ -892,7 +1017,8 @@ def selftest():
             pdfio.backend()
         except SystemExit:
             print(f"  ({be} not installed: skipped)"); continue
-        sh = extract(pdf, 1, cal)
+        sh = extract(pdf, 1, cal, col_rgbs=[(1.0, 0.0, 1.0)])
+        assert len(sh["cols"]) == 1 and abs(sh["cols"][0][0] - 2000) < 15, sh["cols"]
         assert len(sh["masks"]) == 1 and len(sh["tags"]) == 2 and len(sh["arcs"]) == 1, (be, len(sh["masks"]), len(sh["tags"]), len(sh["arcs"]))
         assert all(len(t["strokes"]) == 1 for t in sh["tags"]), [len(t["strokes"]) for t in sh["tags"]]
         W, D, C, _t = read_model(model)
@@ -911,6 +1037,14 @@ def selftest():
         assert abs(got["TOO-LONG"][0][0] - 9000) < 80 and abs(got["TOO-LONG"][0][1] - 10500) < 5, got["TOO-LONG"]
         assert [w["mark"] for w, _lo, _hi in faces] == ["INVENTED"] or {w["mark"] for w, _l, _h in faces} == {"INVENTED", "DUPLICATE"}, faces
         assert any({a["mark"], b["mark"]} == {"P-b", "DUPLICATE"} for a, b, _d, _o in dups), dups
+        # table check (gate W0): the planted BRIN faults on top of the same table
+        Wt = read_model(table)[0]
+        tc = collections.defaultdict(set)
+        for t, w, _p, _q, _m in tablecheck(sh, Wt, [tuple(b) for b in sh["cols"]], Od):
+            tc[t].add(w["mark"])
+        assert tc["COLUMN"] == {"CASING"}, tc
+        assert "INVENTED" in tc["UNDRAWN"] and not tc["UNDRAWN"] & {"S", "N", "W", "E", "P-a", "P-b", "LAYER2"}, tc
+        assert "P-b" in tc["SAMEKIND"] and tc["GAP"] == {"TOO-LONG"}, tc
         side, hinge, leaves = swing(Od[0], sh["arcs"])
         assert (side, hinge, leaves) == (1, -1, 1), (side, hinge, leaves)   # swings to +x, hinge at the low-y jamb
         assert host_wall(Od[0], W, {"EX", "RC"}) is None                    # no wall runs through the opening yet
@@ -922,7 +1056,8 @@ def selftest():
             pass
         ok += 1
         print(f"  {be}: masks 1, tags 2, arc 1; forward finds the missing wall and the counter; reverse finds the invented wall, "
-              f"the over-long wall ({got['TOO-LONG'][0][1] - got['TOO-LONG'][0][0]} mm) and the duplicate; swing/hinge read; coarse tile refused")
+              f"the over-long wall ({got['TOO-LONG'][0][1] - got['TOO-LONG'][0][0]} mm) and the duplicate; table check finds the column casing, "
+              f"the undrawn row, the same-kind pair and the bridged gap; swing/hinge read; coarse tile refused")
     # the command line end to end on the last backend
     a = lambda *xs: main([str(x) for x in xs])
     cj = os.path.join(d, "cal.json")
@@ -944,6 +1079,12 @@ def selftest():
     assert len(read_cands(p("acc.txt"))) == 1, open(p("acc.txt")).read()
     a("reverse", p("sheet.json"), model, "--open", p("match.txt"), "--out", p("reverse.txt"))
     a("actions", model, "--open", p("match.txt"), "--out", p("actions.txt"))
+    a("extract", pdf, 1, "--cal", cj, "--out", p("sheet_c.json"), "--column-rgb", "1,0,1")
+    try:
+        a("tablecheck", p("sheet_c.json"), table, "--open", p("match.txt"), "--out", p("tablecheck.txt")); raise AssertionError("faulty table passed gate W0")
+    except SystemExit as ex:
+        assert ex.code == 2, ex.code
+    assert "COLUMN|10|CASING" in open(p("tablecheck.txt")).read()
     act = open(p("actions.txt")).read()
     assert "EXT|5|e|2000|2900" in act, act                 # wall 5 bridged through the opening to wall 6
     model2 = p("model2.txt")
@@ -964,7 +1105,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("extract"); p.add_argument("pdf"); p.add_argument("page", type=int); p.add_argument("--cal", required=True)
     p.add_argument("--out", required=True); p.add_argument("--box", nargs=4, type=float); p.add_argument("--tag-diam", nargs=2, type=float)
-    p.add_argument("--mask-rgb", default="1,1,1"); p.set_defaults(fn=cmd_extract)
+    p.add_argument("--mask-rgb", default="1,1,1"); p.add_argument("--column-rgb", action="append"); p.set_defaults(fn=cmd_extract)
     p = sub.add_parser("baseline"); p.add_argument("model"); p.add_argument("--tags"); p.set_defaults(fn=cmd_baseline)
     p = sub.add_parser("forward"); p.add_argument("sheet"); p.add_argument("model"); p.add_argument("--out", required=True)
     p.add_argument("--tmin", type=float, default=95.0); p.add_argument("--tmax", type=float, default=165.0)
@@ -983,6 +1124,10 @@ def main(argv=None):
     p.add_argument("--end-clear", type=float, default=100.0); p.add_argument("--wider", type=float, default=100.0); p.add_argument("--far", type=float, default=1500.0); p.set_defaults(fn=cmd_doors)
     p = sub.add_parser("reverse"); p.add_argument("sheet"); p.add_argument("model"); p.add_argument("--open"); p.add_argument("--out", required=True)
     p.add_argument("--interior", default="IN,SP"); p.add_argument("--min-gap", type=float, default=350.0); p.set_defaults(fn=cmd_reverse)
+    p = sub.add_parser("tablecheck"); p.add_argument("sheet"); p.add_argument("table"); p.add_argument("--columns"); p.add_argument("--open")
+    p.add_argument("--out", required=True); p.add_argument("--col-pad", type=float, default=130.0); p.add_argument("--col-len", type=float, default=900.0)
+    p.add_argument("--min-support", type=float, default=0.5); p.add_argument("--same-gap", type=float, default=120.0)
+    p.add_argument("--min-gap", type=float, default=350.0); p.add_argument("--no-fail", action="store_true"); p.set_defaults(fn=cmd_tablecheck)
     p = sub.add_parser("actions"); p.add_argument("model"); p.add_argument("--acc"); p.add_argument("--open"); p.add_argument("--out", required=True)
     p.add_argument("--wide", default="EX,RC"); p.add_argument("--new-kind", default="IN"); p.add_argument("--new-hw", type=float, default=63.0)
     p.set_defaults(fn=cmd_actions)

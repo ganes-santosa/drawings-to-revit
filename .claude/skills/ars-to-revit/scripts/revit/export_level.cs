@@ -1,6 +1,8 @@
 // export_level.cs : read-only. One level's walls and doors as flat text in PLAN mm, for scripts/wall_door_check.py
 // (forward diff, reverse diff, door plan, overlay tiles).  references/wall-door-verification.md step 2.
-// [THEORY]: this generic version is not run. The format and the guards are those of the RSUD Cakung Lantai 1 exports
+// Walls and column boxes [VERIFIED 2026-12-15] (BRIN Laboratorium: 927 walls, 105 column boxes, 0 skipped); doors [THEORY] (none in that model).
+// Column boxes are the STRUCTURAL columns of the model and its links: columns drawn only on the architectural sheet (BRIN steel columns) are missing; wall_door_check.py extract --column-rgb adds them.
+// History: this generic version was first written unrun. The format and the guards are those of the RSUD Cakung Lantai 1 exports
 // (2026-12-10 / 12-14), where curtain-wall doors with a null Location crashed the first export: every element is guarded.
 // Set LEVEL, OUT, the project's ONE coordinate conversion (plan mm = internal ft * 304.8 + OFF, from the project log), and KINDS.
 // A NEW OUT filename for every export (l1_model_<mmdd><letter>.txt): the bridge can serve a stale copy of a name it has seen.

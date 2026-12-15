@@ -1,6 +1,6 @@
 # HANDOFF — where we left off
 
-Last updated: 2026-12-14 (RSUD walls and doors field note integrated; see the section below; earlier: both RSUD improvement briefs, 2026-12-02) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
+Last updated: 2026-12-15 (BRIN walls run and gate W0; see the first section below; 2026-12-14: RSUD walls and doors field note; earlier: both RSUD improvement briefs, 2026-12-02) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
 - Git remote `origin` = `https://github.com/ganes-santosa/drawings-to-revit.git` (GitHub repo renamed from `str-to-revit` on 2026-11-25; the old address redirects).
 - Local folder: rename `D:\Outpost\Coding\str-to-revit` → `D:\Outpost\Coding\drawings-to-revit` is pending; it was blocked while a session had it open. The old `ars-to-revit` folder's `samples` junction points at the old path.
 
@@ -8,6 +8,13 @@ Last updated: 2026-12-14 (RSUD walls and doors field note integrated; see the se
 - `ars-to-revit` copied in byte-identical from `D:\Outpost\Coding\ars-to-revit` (commit 6dc17fe; its GitHub repo `ganes-santosa/ars-to-revit` and the local folder were left untouched). Whether to archive that repo is the user's call.
 - `shared/` holds the one original of: `find_schedules.py` (one engine, `--discipline str|ars`; both rankings regression-tested unchanged on DRC and KPwBI), `check_skill.py`, `pdf_calibrate.py`, `scripts/revit/find_duplicates.cs`, the RFI template and **one project log template for both disciplines**. `tools/sync_shared.py` copies them into both skills; `--check` verifies and runs both checkers.
 - Done 2026-12-02: the Revit bridge behaviour of both skills is merged into `shared/references/revit-bridge.md`. Candidates to share next (need a careful content merge, not a copy): units/coordinates/levels in both `project-setup.md`, modal-dialog rows in both `troubleshooting.md`.
+
+## BRIN Laboratorium: first real walls run and gate W0 (2026-12-15, cloud session, branch `claude/project-thread-iy2fkg`, on top of `claude/project-thread-pyq200`)
+First run of the ARS `walls` route on a real model (`AK_00_ARS_LAB BRIN BENCHMARK`, sheet A-016). The user found the result messy: column casings modelled as walls, undrawn walls, mistyped layers. Report: ARS `assets/field-reports/2026-12-15-brin-lab-ars-walls.md`.
+- Model (user's PC, `E:\TENDER 2026\BENCHMARK AI LABORATORIUM BRIN\`): ground floor 927 → 563 walls (365 deleted, 39 retyped panel → insulation, 3 trimmed), 99 wall tops lowered under beams/slab, 8 mezzanine walls, two check views with the PDF underlaid. Project log and exports in `01 DOKUMEN TENDER\_log\`.
+- Skill: `wall_door_check.py tablecheck` (**gate W0**: a wall table is checked against the sheet and the column boxes before anything is placed), `extract --column-rgb`, tile list file; `walls.md` B1 / B2b 6b / B2c; `wall-door-verification.md` step 2b and gates; SKILL.md rule 14; `model-validation.md` #28. Shared `pdfio.py` fixed for /Rotate pages on PyMuPDF.
+- **Open on the BRIN model:** whole floor not yet read at 5 mm/px; `tablecheck` on the cleaned export still lists 3 COLUMN, 2 UNDRAWN, 8 GAP rows; walls run through columns as one row; 42 walls notched by crossing beams; panel thickness 50 vs 75 is the user's call; mezzanine not rechecked; doors not started.
+- **Open in the skill:** thresholds from one project; hatch type is read by eye; angled walls untested.
 
 ## RSUD field note: interior walls and doors (2026-12-14, cloud session, branch `claude/project-thread-pyq200`)
 The RSUD Cakung ARS agent handed over a brief from its Lantai 1 interior pass: the first wall pass was read at overview scale and was "very far from as drawn"; a second pass with vector measurement, a two-way diff and zoomed overlay tiles fixed the floor.

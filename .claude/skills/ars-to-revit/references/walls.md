@@ -46,6 +46,8 @@ Every code in the legend and every wall-type tag on the plans resolves to a type
 ## B. Placement
 ### B1. Positions and heights
 Plan line pairs (centre and thickness from the pair, calibrated per sheet `[IMPORTED KPwBI-ARS]`); dimension chains; wall-type plan for the type; sections for base and top.
+- **The type of a wall comes from the hatch under its own line** `[VERIFIED 2026-12-15]` (BRIN): where the sheet draws a build-up side by side (brick + insulation + panel, each with its own hatch), every layer is one row with the type of **its** hatch, read at 3–5 mm/px against the legend. Two rows of the same type closer than 120 mm are a detection error until a detail tile shows otherwise (BRIN: 39 insulation layers were typed as a second panel and read as duplicates).
+- **A column is not a wall** `[VERIFIED 2026-12-15]` (BRIN): the symbol of a steel or concrete column, its flange lines and the casing box drawn around it are line pairs a wall thickness apart. Mask every column box (structure link **and** the symbols drawn on the sheet) plus its casing before detecting walls; a wall runs up to or through the box as one row, never as short pieces around it. Whether a casing is modelled at all is a question for the user (it is a finish around a column, not in the wall legend).
 - **Measure the sheet as vector data, do not read walls off an overview image** `[VERIFIED RSUD-ARS 2026-12-14]`: `scripts/wall_door_check.py extract` + `forward` list the drawn line pairs; what each one is, is decided on tiles at ≤ 15 mm/px (`wall-door-verification.md` §2, §5). Line weight does not tell a wall from a counter or a glass line.
 
 ### B2. Instance table
@@ -58,7 +60,15 @@ mark · type · start/end (mm, plan system) · location line (centre / finish fa
 4. Check each drawn room is a closed loop.
 5. Check every door/window code on the plan has a wall under it with enough length.
 6. **Walls run through door openings** `[VERIFIED RSUD-ARS 2026-12-14]`: a wall that stops at a jamb leaves a literal gap (17 wall ends on RSUD Lt1). Bridge collinear pieces across each opening mask; a new piece only when nothing collinear exists (`wall_door_check.py actions`).
+6b. **Bridge only across a drawn door or window** `[VERIFIED 2026-12-15]` (BRIN): a gap in a drawn wall is bridged only when an opening mask, a door leaf and swing, or a window symbol is drawn **in that gap**. Lockers, a pass-through autoclave, a column box or nothing at all in the gap: the wall ends at the drawn end. Two casing boxes facing each other across a door are not a wall (BRIN: 8 walls invented this way).
 7. **Parallel-duplicate scan on the plan of new walls, before creating** `[VERIFIED RSUD-ARS 2026-12-14]`: no new wall within 260 mm of an existing parallel one over more than 250 mm. The drawn wall may already be modelled on its other face.
+
+### B2c. Gate W0: the table is checked by the tool before anything is placed `[VERIFIED 2026-12-15]`
+Write the instance table in the export row format (`W|mark|x0|y0|x1|y1|width|kind|L|mark|0`), export the level once for the column boxes (`export_level.cs`, works on a level without walls), extract the sheet with the column colours (`extract … --column-rgb`), then:
+`python scripts/wall_door_check.py tablecheck sheet.json table.txt --columns MODEL --out tablecheck.txt`
+- `COLUMN` rows (short, inside a column box + casing) and `UNDRAWN` rows (less than half on a drawn line) are deleted from the table; `SAMEKIND` pairs are read at 3–5 mm/px and one row is retyped or deleted; every `GAP` is kept only with a drawn opening in it.
+- **A table that has not passed is not placed**, whatever produced it (the skill's `forward` + `accept`, or a script written for the project). The command exits with an error until it passes. On the BRIN table it flags 359 column pieces, 5 undrawn rows and 43 same-type pairs of 927 rows: 363 of the 365 walls later deleted by hand and all 39 retyped ones. Thresholds (130 mm casing, 900 mm piece length, 120 mm pair gap) are `[EXPERIMENTAL]`, one project.
+- Then pilot one wall, and place in **batches of about 30** with a count after each (`wall-door-verification.md` step 6). BRIN was placed in batches of 148–320 with no tile read in between; the errors were found by the user.
 
 ### B3. Interpretation rules
 - Off-grid walls keep their drawn offset. Base level = highest level at or below the wall bottom; base offset + height carry exact z `[IMPORTED KPwBI-ARS]`.
@@ -86,7 +96,7 @@ Per level: wall end gaps/overlaps, unjoined ends, duplicates (same line, same ty
 - A moved wall takes its cross walls, parapet and glass with it: nothing follows by itself unless it was joined (`facade.md` rules 4–6).
 
 ### B6. Verification
-Counts and lengths per type vs plan; thickness per type; base/top z vs section; join and enclosure audit at zero or an accepted list. **Gates W2 and W4** (`wall-door-verification.md` §4): both diffs explained, and the full set of review tiles read after the last change. Otherwise the level is "partly done", with the list.
+Counts and lengths per type vs plan; thickness per type; base/top z vs section; join and enclosure audit at zero or an accepted list. **Gates W0, W2 and W4** (`wall-door-verification.md` §4): both diffs explained, and the full set of review tiles read after the last change. Otherwise the level is "partly done", with the list.
 
 ## Field notes and failure cases
 | Symptom | Cause | Fix | Status |
@@ -97,6 +107,11 @@ Counts and lengths per type vs plan; thickness per type; base/top z vs section; 
 | Model "very far from as drawn" on a superimposed plan | Walls read at overview scale (57 mm/px), never checked back | Two-way diff + tiles at ≤ 15 mm/px | [VERIFIED RSUD-ARS 2026-12-14] |
 | Wall where nothing is drawn; wall past its drawn end; wall through an open passage | No model-to-drawing check | Reverse diff, decision tile per hit, measure the drawn end before cutting | [VERIFIED RSUD-ARS 2026-12-14] |
 | "Triple wall" 400 mm thick | One wall + two duplicates beside it | Parallel-duplicate scan | [VERIFIED RSUD-ARS 2026-12-14] |
+| Short wall pieces around every column, "steel columns mistaken for walls" | Column symbol, flanges and casing box detected as line pairs | Mask column boxes + casing; `tablecheck` COLUMN | [VERIFIED 2026-12-15] BRIN |
+| Two panel walls 65 mm apart along a brick wall | The insulation layer typed as panel | Type from the hatch under each row; `tablecheck` SAMEKIND | [VERIFIED 2026-12-15] BRIN |
+| Long wall beside the real one, from column to column across a door | Casing edges of two columns joined over the opening | Bridge only across a drawn opening; `tablecheck` SAMEKIND / UNDRAWN | [VERIFIED 2026-12-15] BRIN |
+| Wall through lockers or an autoclave | Gap bridged without a door or window in it | B2b 6b; `tablecheck` GAP | [VERIFIED 2026-12-15] BRIN |
+| Walls up into the beams and slab above | Top set to the level, the section and the structure not read | Top = underside of the beam or slab the wall runs under (`building-logic.md` rule 5); check against the link before placing | [VERIFIED 2026-12-15] BRIN |
 
 ## Related
 `building-logic.md`, `types-and-materials.md`, `wall-door-verification.md`, `openings-placement.md`, `floors.md`, `facade.md`, `envelope.md`.

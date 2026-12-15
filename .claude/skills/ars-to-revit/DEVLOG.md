@@ -2,6 +2,14 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — BRIN Laboratorium: first real `walls` run, gate W0 (unreleased)
+- Source: the skill's own run on the BRIN tender model (`assets/field-reports/2026-12-15-brin-lab-ars-walls.md`). 935 walls placed from session-made scripts; the user found column casings modelled as walls, undrawn walls and mistyped layers; 365 deleted, 39 retyped, 3 trimmed, 99 tops lowered.
+- **`wall_door_check.py`:** new `tablecheck` (gate W0: COLUMN, UNDRAWN, SAMEKIND, GAP; exits 2 until the table is clean), `extract --column-rgb` (column symbols drawn on the sheet), `tile --grid` writes `<out>_tiles.txt`; self-test plants a cased steel column, a same-kind pair and a bridged gap (both PDF libraries). On the BRIN export it catches 363 of the 365 deleted walls and 39 of 39 retyped.
+- **Rules:** SKILL.md rule 14 (table passes W0 before placing; a hit is explained only by its tile); `walls.md` B1, B2b 6b, B2c, failure table; `wall-door-verification.md` step 2b, gates W0 / W4 (≤ 5 mm/px on layered sheets), §5, §6, §8; `model-validation.md` #28.
+- **Shared:** `pdfio.py` turns PyMuPDF vectors of a /Rotate page into the displayed orientation (BRIN A-016, /Rotate 270: the extract held a third of the lines).
+- `export_level.cs` ran for the first time: walls and column boxes `[VERIFIED 2026-12-15]`, doors still `[THEORY]`.
+- Open: thresholds are one project's; the BRIN floor is not yet read whole at 5 mm/px; hatch type is still read by eye (no hatch classifier in the tool); angled walls untested; casings as elements: ask per project.
+
 ## 2026-12-14 — RSUD field note: interior walls and doors verified against the sheet (unreleased)
 - Source: brief from the RSUD Cakung ARS agent (Lantai 1 interior pass, 2026-12-10 / 12-14), kept in `assets/field-reports/2026-12-14-rsud-cakung-ars-walls-doors.md`; its 12 one-off scripts were read on the user's PC (not in the repo: hard-coded to the project).
 - **New reference `wall-door-verification.md`** and route `wallcheck` (`doorcheck`, `overlay`, `superimpose`), also loaded by `walls`, `openings`, `openings-place`: baseline, calibrate, export, forward diff, openings and doors, **reverse diff**, small verified batches, dependent sweep; resolution table; gates W1–W4; "what is drawn, what it probably is" table.

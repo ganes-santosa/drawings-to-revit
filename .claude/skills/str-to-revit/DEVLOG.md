@@ -2,6 +2,9 @@
 
 Newest first. Record: structure changes, verified workflows, unresolved issues, lessons. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — shared `pdfio.py`: rotated pages on PyMuPDF (unreleased)
+- From the ARS BRIN run: PyMuPDF returned the vectors of a page stored with /Rotate in the stored orientation, pdfplumber in the displayed one. `pdfio.py` now turns them with `page.rotation_matrix` (segments, curves, paths). Checked on BRIN A-016 (/Rotate 270): same bounds on both libraries. Text coordinates on rotated pages are not checked. No structural rule changed.
+
 ## 2026-12-14 — shared files touched by the ARS walls and doors field note (unreleased)
 - No structural rule changed. Shared copies updated: `scripts/pdfio.py` (`paths()` with vertices and colours, `render(dpi, clip)`), `references/revit-bridge.md` §4 (several timeouts in a row = a modal dialog; never resend) and §9 (new file name for every staged commit or export), project log template (wall and door gate lines in the architecture section). All STR self-tests still pass.
 

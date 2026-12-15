@@ -1,7 +1,7 @@
 # Wall and door verification — measure the sheet, diff both ways, read zoomed tiles (OST_Walls, OST_Doors)
 
 > Legend: `[VERIFIED src]` `[VERIFIED RSUD-ARS <date>]` `[EXPERIMENTAL RSUD]` `[IMPORTED KPwBI-ARS]` `[THEORY]` `[LIMIT]` `[OPEN]` (SKILL.md §8).
-> Last reviewed: 2026-12-14 · Source: RSUD Cakung Lantai 1 interior pass (2026-12-10 / 12-14, field report `assets/field-reports/2026-12-14-rsud-cakung-ars-walls-doors.md`). The loop is `[VERIFIED RSUD-ARS 2026-12-14]` (run by the modelling agent, one floor of one project); every number is `[EXPERIMENTAL RSUD]`: a default to check on the first tile, never a rule that overrides the drawing.
+> Last reviewed: 2026-12-15 (gate W0 and the BRIN lessons added; field report `assets/field-reports/2026-12-15-brin-lab-ars-walls.md`) · Source: RSUD Cakung Lantai 1 interior pass (2026-12-10 / 12-14, field report `assets/field-reports/2026-12-14-rsud-cakung-ars-walls-doors.md`). The loop is `[VERIFIED RSUD-ARS 2026-12-14]` (run by the modelling agent, one floor of one project); every number is `[EXPERIMENTAL RSUD]`: a default to check on the first tile, never a rule that overrides the drawing.
 > Tool: `scripts/wall_door_check.py` `[VERIFIED 2026-12-14]` on the real RSUD sheet and exports, no Revit (§8). Revit side: `scripts/revit/export_level.cs`, `door_convention.cs` `[THEORY]`, not run.
 
 ## 1. Scope and why
@@ -37,6 +37,14 @@ Files live in the project log folder (`_log\exports\`). `MODEL` is the export of
 
 **Step 2 — Export the level.** `scripts/revit/export_level.cs` (read-only): one line per wall (id, ends, width, kind, mark, inserts) and per door (point, type, mark, host, facing, hand, width), plan mm. It reads `document.Title` first, guards every element (curtain-wall doors have a null `Location`; five crashed the first RSUD export) and needs a **new file name for every export** (step 6).
 
+**Step 2b — Table check before placing (gate W0)** `[VERIFIED 2026-12-15]` (BRIN). New walls are first a table (`walls.md` B2), in the export row format. `extract … --column-rgb <colour of the column symbols>` (repeatable), then `tablecheck sheet.json TABLE --columns MODEL --out tablecheck.txt`:
+1. **COLUMN**: a row shorter than 900 mm with 60 % or more inside a column box + 130 mm. Column boxes come from the structure (the `C` rows of the export) **and** from the symbols drawn on the sheet; the two counts are printed (BRIN: 105 + 232; steel columns drawn on the architectural sheet were not in the structure link's column list).
+2. **UNDRAWN**: outside column boxes and opening masks, less than half of the row has a drawn line within half width + 75 mm.
+3. **SAMEKIND**: two rows of the same kind, parallel, closer than 120 mm, overlapping more than 150 mm: one wall detected twice, or two layers of a build-up given one type.
+4. **GAP**: a stretch ≥ 350 mm with no drawn line and no opening mask. Kept only when a door or window is drawn in it (on sheets that draw doors as symbols without a white mask, as BRIN does, every door shows up here: read each on a tile).
+
+The command fails until COLUMN, UNDRAWN and SAMEKIND are empty. It applies to **any** table, also one made by a project script: on BRIN the walls were detected by scripts written in the session, the skill's checks were run only afterwards, and their hits were explained away from 5–8 mm/px tiles ("thin drawn line pairs", "panels each side of a grid line"). Both readings were wrong.
+
 **Step 3 — Forward diff: drawn but not modelled.** `forward sheet.json MODEL --out cand.txt`: parallel lines 95–165 mm apart overlapping more than 250 mm, collinear runs merged, minus what model walls cover (lateral tolerance half width + 40 mm; 330 mm for exterior and concrete walls, which are often modelled on one face).
 - **Most candidates are not walls**: beds, counters, escalator treads, stair strings, equipment, column casings, lettering. RSUD: 297 candidates, 82 walls (this tool lists 555 on the same sheet; same walls, more noise). Pen weight does not separate them (tested).
 - **Number every candidate on review tiles** (`tile … --cand cand.txt --grid 26000`) and accept by eye, using §5.
@@ -56,7 +64,7 @@ Files live in the project log folder (`_log\exports\`). `MODEL` is the export of
 2. **Face coverage**: both faces under 50 % on a drawn line (within 50 mm) = off its line or invented. RSUD: 2 of 278; the rest is evidence that they sit on drawn lines.
 3. **Parallel duplicates**: same direction, closer than 260 mm, overlapping more than 250 mm.
 
-Read a **decision tile for every hit** and measure the true drawn wall end from the vectors before cutting. The output names the wall kinds it did **not** test.
+Read a **decision tile for every hit** and measure the true drawn wall end from the vectors before cutting. **A hit is explained only by something visible on that tile** (a door leaf, a window, a drawn line pair): "probably a thin partition" is not an explanation. On the tile the drawn wall is the wide band of the sheet; a model wall with no band under it is not drawn, however plausible it looks (BRIN: 3 such hits were waved through and were the walls the user then circled). The output names the wall kinds it did **not** test.
 
 **Step 6 — Apply in small, verified batches.** Pilot one element, verify in a **separate** call, then batches of about 30. After each batch: count by mark, every door in `FindInserts`, warnings by text. Then **re-export under a new file name, re-run both diffs, re-read the same tiles.** The pass is done when the tiles match, not when the script returns.
 
@@ -66,11 +74,12 @@ Read a **decision tile for every hit** and measure the true drawn wall end from 
 | Gate | When | Pass |
 |---|---|---|
 | **W1** | before modelling or correcting a level | baseline counts and the tag count recorded |
+| **W0** | before placing any new wall | `tablecheck` passes on the table: no COLUMN, UNDRAWN or SAMEKIND row; every GAP has a drawn opening |
 | **W2** | after modelling | forward diff: no accepted candidate left; reverse diff: no unexplained hit; every remaining hit listed with its reason |
 | **W3** | doors | placed + listed as not placed = tags on the sheet (`doors` prints the balance); every door in `FindInserts` |
-| **W4** | visual | the full set of review tiles at ≤ 15 mm/px read **after the last change**, plus a decision tile for every corrected element |
+| **W4** | visual | the full set of review tiles at ≤ 15 mm/px read **after the last change**, plus a decision tile for every corrected element. **At ≤ 5 mm/px for the whole level (`--mmpx 5 --grid 8000`) when the sheet draws layered walls or cased columns**, or when the pen prints wider than the thinnest wall (BRIN: 50 mm panels under a 60 mm pen). `tile --grid` writes `<out>_tiles.txt`: one line per tile, filled in while reading; an empty line = W4 open |
 
-**A level with W2, W3 or W4 open is reported as "partly done", with the list.** Every report carries the "not as drawn / not modelled" list with a reason per item (SKILL.md §7): on RSUD the user twice had to discover gaps that a list would have declared.
+**A level with W0, W2, W3 or W4 open is reported as "partly done", with the list**, and never as "pass" for a part that was only sampled (BRIN: the report said "pass" on duplicates that had not been read on a tile). Every report carries the "not as drawn / not modelled" list with a reason per item (SKILL.md §7): on RSUD the user twice had to discover gaps that a list would have declared.
 
 ## 5. What is drawn, and what it probably is
 Evidence first; the type always from the wall-type plan, schedule or spec, and **ask** when the reading changes the build (SKILL.md rule 5).
@@ -78,6 +87,9 @@ Evidence first; the type always from the wall-type plan, schedule or spec, and *
 | Drawn as | Likely element | Action |
 |---|---|---|
 | Two heavy lines 95–165 mm apart | Masonry or panel wall | Model; type from the wall-type plan or spec |
+| Two or three hatched bands side by side, each with its own hatch | A build-up: e.g. brick + insulation + panel (BRIN A-016) | One row per band, type from the hatch under that row against the legend, at 3–5 mm/px |
+| Square outline around a column symbol (H section or filled square), often with rounded corners | Column casing | Not a wall. Mask it; ask whether casings are modelled |
+| Black boxes, a machine outline or lockers standing in the line of a wall | Equipment that takes the place of the wall | The wall ends at the drawn stub on each side |
 | One heavy line closing a room, with tagged doors in it | Thin partition or frame set (RSUD PJ1 = door + window in one frame) | Read the schedule sheet for the tag before modelling |
 | One heavy line, short, in a toilet, with small heavy arcs | Cubicle (RSUD: 12 mm glass, found in the spec table, RKS and BoQ) | Own thin wall type, not room bounding |
 | Heavy outline with fixtures, no door, free-standing or attached at one end | Counter, bed, trough | Not a wall |
@@ -99,6 +111,8 @@ Evidence first; the type always from the wall-type plan, schedule or spec, and *
 | New wall 120–210 mm beside an existing one | Existing wall modelled on the other face | Duplicate pre-check on the plan of actions (`actions`) |
 | Door absent after commit, script said OK | Door wider than its short host wall | Host length ≥ width + 2 × 100 mm (`doors`) |
 | Partition not found | Drawn as one line | §5; separate look on the tiles |
+| 357 short walls around columns, 8 walls with nothing drawn, 39 layers with the wrong type (BRIN, 927 walls) | Project script detected line pairs without masking columns; no check before placing; hits explained from coarse tiles | Gate W0 (`tablecheck`); W4 at ≤ 5 mm/px on such sheets |
+| PyMuPDF extract holds a third of the lines of a sheet | Page stored with /Rotate: vectors came in the stored orientation | Fixed in `pdfio.py` 2026-12-15; compare segment counts of both libraries when in doubt |
 | Finish from the legend nearly overwritten | Property changed without reading Comments | Read provenance first (step 7) |
 | Call times out, later calls too | A modal dialog is open; the timed-out transaction usually committed | Never resend; wait, verify by mark in a new call, ask the user to read the dialog (`revit-bridge.md` §4) |
 | Reply after a timeout is the previous call's result | Out-of-step replies | Compare the reply with what the call should return (`revit-bridge.md` §4) |
@@ -110,6 +124,7 @@ Run the skill on RSUD Cakung Lantai 1 from the 2026-11-30 model state, without t
 ## 8. What the tool was checked on `[VERIFIED 2026-12-14]`
 - `--selftest`: synthetic sheet and model with planted faults (wall stopping at a jamb, invented wall, over-long wall, duplicate, counter, sliding door without mask), on pdfplumber and PyMuPDF.
 - Real RSUD door plan (AR-2401 page 1) and the session's exports: 201 tag circles and 176 openings on both PDF libraries (the session counted 199 masks before merging triangle halves and repeats); all 201 tags readable on the contact sheet; 158 tags matched; door plan 136 to place + 65 listed = 201 (session: 159 placed, about 40 open); P18 2000 against 1630 reported; reverse diff on the 12-10 export: 2 of 282 walls failing face coverage, and 6 parallel pairs = the 2 old duplicates + the 4 the session's forward pass created.
+- 2026-12-15, BRIN Laboratorium A-016 (1:250, /Rotate 270, 927 placed walls): `tablecheck` on the export before the clean-up flags 359 COLUMN, 5 UNDRAWN, 43 SAMEKIND = 363 of the 365 walls deleted by hand and 39 of 39 retyped; same result on pdfplumber and PyMuPDF after the rotation fix. On the cleaned export (563 walls): 3 COLUMN, 2 UNDRAWN, 8 GAP left to read. `--selftest` now plants a cased steel column, a same-kind pair and a bridged gap. `export_level.cs` ran for the first time (walls and columns; no doors in that model).
 - Not checked: `actions` output applied in Revit; `export_level.cs` and `door_convention.cs`; any second project (thresholds, mask colour and tag size are RSUD's).
 
 ## Related

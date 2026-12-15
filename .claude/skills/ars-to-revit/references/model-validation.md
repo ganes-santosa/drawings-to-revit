@@ -37,6 +37,7 @@ What to check, how, and the pass condition. The order of use: `workflows/quality
 | 25 | **Reverse diff** (modelled, not drawn) | `wall_door_check.py reverse`: unsupported stretches ≥ 350 mm, both faces under 50 % on a drawn line, parallel walls closer than 260 mm | 0 unexplained; the wall kinds not tested are named | [VERIFIED RSUD-ARS 2026-12-14]; thresholds [EXPERIMENTAL RSUD] |
 | 26 | **Overlay tiles read** | `wall_door_check.py tile --grid`: sheet + translucent model + ruler at ≤ 15 mm/px, the full set read after the last change; a decision tile per corrected element | All read; differences listed | [VERIFIED RSUD-ARS 2026-12-14] |
 | 27 | **Dependents of a corrected wall** | Rooms on both sides, floor top faces under the old footprint, hosted inserts, room separation | 0 left on a wall that no longer exists | [VERIFIED RSUD-ARS 2026-12-14] |
+| 28 | **Wall table before placing (gate W0)** | `wall_door_check.py tablecheck`: rows inside column boxes + casing, rows not on a drawn line, same-kind pairs closer than 120 mm, gaps bridged without a drawn opening | 0 COLUMN, UNDRAWN, SAMEKIND; every GAP has a drawn opening | [VERIFIED 2026-12-15] BRIN; thresholds [EXPERIMENTAL] |
 | 19 | **"Clean" checks** | no structure showing through glass or walls, no dark gap between a window and its wall, corners closed (#16, #17) | 0 | [VERIFIED RSUD 2026-11-30] (user's definition) |
 
 - Bounding-box overlap checks were reliable; intersect filters threw `[IMPORTED STR]`.
