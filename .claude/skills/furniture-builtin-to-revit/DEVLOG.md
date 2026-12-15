@@ -2,6 +2,9 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — high tables replaced
+- Five `T 1.0001` placeholders replaced by `T-1` (ids 913052-913056) on the user's choice. Per-page calibration lesson in `references/lessons-learned.md`.
+
 ## 2026-12-15 — first loose piece (T-1 high table)
 - `scripts/revit/family_furniture_from_parts.cs` (seed for the loose skill): T-1 built in the Furniture category, loaded, one pilot placed and read back. Lesson in `references/lessons-learned.md`.
 
