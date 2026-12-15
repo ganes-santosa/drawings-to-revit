@@ -2,6 +2,11 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — first Revit contact (read-only)
+- Casework template opened through the bridge and closed unsaved: parameters, planes, views recorded in `casework-families.md` A5 (`[VERIFIED 2026-12-15]`).
+- Read-only inventory of the user's existing BI Modern Office model: `casework-placement.md` B0 "starting from an existing model" added. Nothing was written to the model.
+- User goal recorded: bring that model to LOD 400 and make shop drawings from it, so detail level 3 ("as detailed") is the target for this project.
+
 ## 2026-12-15 — first drawing set read: BI Modern Office 2B-2C Gedung C (no Revit)
 - 44 sheets `F.01`–`F.06` surveyed, all 31 codes read from their first sheet and catalogued (catalog kept with the project, not in the repo). `drawing-interpretation.md` §2b written from the sheets; `casework-families.md` A5 changed from "two core families" to a **bay-and-tier generator** proposal; catalog template gained `tiers`, `bays`, `chain_check` columns.
 - One level layout PDF looked at (built-in furniture plan page with hexagon code tags). Open: second and third sheets of the multi-sheet codes, positions and counts from the eight level plans, the material book, Gedung D, everything in Revit.

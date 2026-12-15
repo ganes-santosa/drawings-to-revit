@@ -7,6 +7,13 @@
 ## 1. Scope
 Place each catalogued item where the layout shows it and prove it fits the room as modelled. Walls, floors and ceilings themselves: `ars-to-revit`.
 
+## B0. Starting from an existing model (upgrade, not a blank model) `[VERIFIED 2026-12-15, read-only inventory of one model]`
+When furniture is already modelled (rushed, placeholder or generic), do this before B1:
+1. **Inventory, read-only:** per category (Furniture, Casework, Generic Models, Furniture Systems, Speciality Equipment) list family : type, count, bounding box, host, Mark. Start the report with `document.Title`; other models may be open in the same Revit session and must not be touched.
+2. **Match to the catalog:** existing family → drawing code, by name and size. Record `match` / `size differs` (both numbers) / `no code` / `drawn but missing`.
+3. **Never delete or replace on your own.** Propose per code: keep, replace by the new family at the same position, or add. Ask before the first replacement; replace one, show it, then the class.
+4. The existing position is a hint, not a source: the layout plan still decides (B1).
+
 ## B1. Where the positions are
 Interior / furniture layout plans and enlarged room plans per level; interior elevations for mounting heights. Latest revision first. BI Modern Office: the `DENAH BUILT IN FURNITUR` page of each level's layout PDF, hexagon code tags at each item, 1:250 with grid dimensions (`drawing-interpretation.md` §2b) `[VERIFIED BI-MO 2026-12-15, one level seen, positions not extracted]`. Calibrate each sheet from its grid bubbles (`scripts/pdf_calibrate.py`) `[IMPORTED ARS]`.
 
