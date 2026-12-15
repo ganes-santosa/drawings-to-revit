@@ -95,7 +95,9 @@ The RSUD Cakung modelling agent handed over two briefs. The user asked to integr
 
 ---
 
-## Built-in furniture skill (`furniture-builtin-to-revit`), started 2026-12-15
+## Interior furniture skill (`int-to-revit`), started 2026-12-15 as `furniture-builtin-to-revit`
+
+- **Renamed 2026-12-15 (user decision):** built-in and loose furniture family creation live under one skill `int-to-revit` (folder `.claude/skills/int-to-revit/`, routes `builtin` and `loose`, new reference `loose-furniture.md`). Older lines below still say `furniture-builtin-to-revit` or `furniture-loose-to-revit`: read them as this skill.
 
 - User request: a family creation skill for furniture, split into **built-in** and **loose**; the user chose built-in first.
 - **What exists:** skeleton v0.0.1: `SKILL.md` (11 routes), one workflow, references `drawing-interpretation.md`, `casework-families.md` (Stage A), `casework-placement.md` (Stage B), catalog template. Registered in `tools/sync_shared.py` (three skills now).
@@ -108,12 +110,12 @@ The RSUD Cakung modelling agent handed over two briefs. The user asked to integr
 - **First loose piece (2026-12-15, user asked for something not casework):** `FC.02 - Detail Meja` read (T-1 high table window seating, T-2 media station, T.C-6 meja messenger). Family `AK-2025000063- BI MO-FURNITURE-T-1` (Furniture category, `families\Furniture\` on the PC) built with `scripts/revit/family_furniture_from_parts.cs`, pilot instance 913040 `T-1/PILOT` at (-3000, 7000), view `CHECK T-1 pilot 3D`. The model has 5 placeholder high tables `T 1.0001` (3000 x 538 x 1000: ids 584160, 599834, 599918, 600760, 634044); replaced on the user's choice by `T-1/L5-S1..S3, N1, N2` (ids 913052-913056; same x and window-side edge, 600 deep), view `CHECK T-1 L5 south window 3D`. Reported, not fixed: bar stools overlap the deeper tables by about 22 mm; wall 386082 is 72 mm into S1 (as with the placeholder).
 - **Edge-case scan (2026-12-15, user asked):** all remaining built-in and loose sheets looked at; 11 edge cases the parts-table method cannot build yet are in `casework-families.md` A5 "Known edge cases" (non-rectangular and 45 degree pieces such as SF-8, section per bay such as CB.C-3, drawers and cut-outs, two depths, empty bays, screens around loose desks). Nothing built. Suggested next: depth per bay and empty bays in the generator, then section per bay.
 - **All 11 edge cases given a build method (2026-12-15, user asked):** parts table version 2 (`scripts/parts_table.py`: POLY / PROF / ELEV / VOID / materials), run generator `scripts/casework_run_parts.py`, build script in three parts `scripts/revit/family_from_parts_1.cs`, `_2.cs`, `_run.cs` (one call above about 8 KB never starts; the first two load the code into memory once per Revit session). Built: SF-8 bench / table / planter (Furniture) and PTR.C-1 pantry (Casework, 106 solids), test families in `families\_test`. Pilots in the model, outside the floor plate: `PTR.C-1/PILOT` 917475 at (-9000, 10000); SF-8 diamond 917476-917480 around (-9000, 4000); views `CHECK edge case PTR.C-1 3D` (917483), `CHECK edge case SF-8 3D` (917494). Model not saved by me. Open with the user: SF-8 planter 780 (plans) vs 900 (sections); PTR.C-1 3472 (chain) vs 3470 (sheet). Tool tested only: steel frame, counter screen, L-shape; CB.C-3 not read. Status table: `casework-families.md` A5.
-- **Next steps:** (1) extract positions and counts from the eight level layout plans (tags are outlined; calibrate from the grid), read the extra section sheets; (2) read the casework template in Revit, pilot one cabinet level-based and wall-based, fix the default; (3) decide the core families from real items, write `scripts/revit/family_casework_*.cs`, flex test; (4) placement pilot and the audit script; (5) then start `furniture-loose-to-revit`; (6) later, move the common family-building method into `shared/` (content merge with `openings-families.md`).
+- **Next steps:** (1) extract positions and counts from the eight level layout plans (tags are outlined; calibrate from the grid), read the extra section sheets; (2) read the casework template in Revit, pilot one cabinet level-based and wall-based, fix the default; (3) decide the core families from real items, write `scripts/revit/family_casework_*.cs`, flex test; (4) placement pilot and the audit script; (5) grow the `loose` part (T-2, SF-2 / SF-3, credenzas); (6) later, move the common family-building method into `shared/` (content merge with `openings-families.md`).
 
 ---
 
 ## Decisions the user made (keep)
-- **Furniture = two more skills: built-in and loose, built-in first** (2026-12-15).
+- **Furniture lives under one skill `int-to-revit`, with built-in and loose as its two parts** (2026-12-15, replaces "two more skills" from earlier that day).
 - Local development; push only when told; commit only when told. STR version tags v1.0.0, v1.1.0 pushed; leave v1.1.0 as is.
 - **Two skills, one repo, shared scripts in `shared/`** (2026-11-25).
 - **Do not work in Revit on a model other agents use; it is not a reference** (2026-11-24). Never `say_hello`.

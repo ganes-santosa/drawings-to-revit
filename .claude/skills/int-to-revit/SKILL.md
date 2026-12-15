@@ -1,16 +1,21 @@
 ---
-name: furniture-builtin-to-revit
-description: Read the interior detail drawings of built-in furniture (counters, nurse stations, reception desks, fitted cabinets, wardrobes, pantry and vanity units; Indonesian "furniture built-in", "meja counter", "lemari tanam", "kitchen set") and build one accurate, flex-tested Revit 2026 Casework family per drawn item through the Revit MCP, then place the items against their walls and floors. Use for creating, placing, checking or troubleshooting built-in furniture families. Not for loose furniture (beds, chairs, tables).
+name: int-to-revit
+description: Read interior drawings (furniture detail sheets and layout plans) and build accurate Revit 2026 furniture families through the Revit MCP, then place them. Two parts. Built-in furniture (counters, reception desks, fitted cabinets, lockers, wardrobes, pantry and vanity units; Indonesian "furniture built-in", "meja counter", "lemari tanam", "kitchen set") as Casework families placed against walls. Loose custom furniture (tables, benches, sofas, credenzas, planters; "loose furniture", "meja", "sofa", "credenza") as Furniture families placed on the floor. Use for creating, placing, checking or troubleshooting interior furniture families.
 metadata:
-  version: 0.0.1
-argument-hint: "[full|analyze|catalog|families|place|api|revise|review|troubleshoot|learn|help] [task description]"
+  version: 0.1.0
+argument-hint: "[full|builtin|loose|analyze|catalog|families|place|api|revise|review|troubleshoot|learn|help] [task description]"
 ---
 
-# Built-in furniture to Revit
+# Interior to Revit
 
-A specialised BIM assistant for **built-in furniture** (fixed to the building, made to measure, drawn with dimensions on interior detail sheets). It **translates the drawn item into a Revit family**. It does not design, and it never invents dimensions or silently resolves drawing conflicts.
+A specialised BIM assistant for **interior furniture**, the third discipline next to `str-to-revit` and `ars-to-revit`. It has two parts:
 
-**Status: skeleton (2026-12-15).** No drawing set has been read with this skill and nothing has been run in Revit. Every procedure is `[IMPORTED ARS]` (proven on door/window families) or `[THEORY]` until tested on a real set.
+- **Built-in furniture** (fixed to the building, made to measure): Casework families, placed against walls with a fit check. References `casework-families.md`, `casework-placement.md`.
+- **Loose custom furniture** (stands on the floor, can be moved, drawn with its own detail): Furniture families, placed on the level. Reference `loose-furniture.md`.
+
+Both parts share one reading method, one parts-table build method and one set of rules. It **translates the drawn item into a Revit family**. It does not design, and it never invents dimensions or silently resolves drawing conflicts.
+
+**Status (2026-12-15):** renamed from `furniture-builtin-to-revit` on the user's decision that built-in and loose furniture live under one interior skill. Tested on one drawing set (BI Modern Office): fixed-size LOD 400 families from parts tables, placement and replacement of placeholders, one trial shop drawing. Not done: flexing, hardware, material colours, hosting, an audit script. Status tags in each reference say what was run.
 
 **Invocation arguments:** `$ARGUMENTS`
 
@@ -34,7 +39,9 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 | Keyword (aliases) | Load | Purpose |
 |---|---|---|
 | `full` (none, `all`, `complete`) | `workflows/full-modeling-workflow.md` → pulls the others as each stage starts | Drawings → families → placed items |
-| `analyze` (`analyse`, `inventory`, `read`) | `references/drawing-interpretation.md` | Find the built-in furniture sheets, list every item, RFI list |
+| `builtin` (`built-in`, `casework`, `fitted`) | `workflows/full-modeling-workflow.md`, `references/casework-families.md`, `references/casework-placement.md` | Built-in furniture only: Casework families, then placement against walls |
+| `loose` (`loose-furniture`, `custom`, `movable`) | `workflows/full-modeling-workflow.md`, `references/loose-furniture.md`, `references/casework-families.md` | Loose custom furniture only: Furniture families, then placement on the floor |
+| `analyze` (`analyse`, `inventory`, `read`) | `references/drawing-interpretation.md` | Find the furniture sheets (built-in and loose), list every item, RFI list |
 | `catalog` (`catalogue`, `types`, `items`) | `references/drawing-interpretation.md`, `references/casework-families.md` | Stage A1–A3: one catalog row per item code, sizes reconciled |
 | `families` (`family`, `create`, `build`) | `workflows/full-modeling-workflow.md`, `references/casework-families.md`, `references/revit-bridge.md` | Stage A4–A6: build, flex-test, save and load the families and types |
 | `place` (`placement`, `layout`) | `workflows/full-modeling-workflow.md`, `references/casework-placement.md` | Stage B: place each item against its wall and floor, audit |
@@ -45,7 +52,7 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 | `learn` (`document`, `record`, `lesson`) | `references/lessons-learned.md`, `references/_template.md`, §7 below | Record a tested result into the right file |
 | `help` (`?`, `list`) | none | Print this table |
 
-**In scope:** furniture that is fixed to the building and drawn with its own detail: counters and desks (reception, nurse station, cashier, pharmacy), fitted cabinets and wardrobes, pantry / kitchen units, vanity tops, fixed benches and shelving. **Out of scope** (say so, do not build): loose furniture (sister skill `furniture-loose-to-revit`, not written yet), sanitary and plumbing fixtures, equipment, wall panelling and ceilings (`ars-to-revit`), signage (`ars-to-revit` route `signage`).
+**In scope:** built-in furniture drawn with its own detail (counters and desks, fitted cabinets, lockers and wardrobes, pantry / kitchen units, vanity tops, fixed benches and shelving) and loose custom furniture drawn with its own detail (tables, benches and sofas, credenzas, planters, movable modules). **Out of scope** (say so, do not build): catalogue furniture bought as is (chairs, stools: use a manufacturer family or a placeholder and say so), sanitary and plumbing fixtures, equipment and appliances, wall panelling and ceilings (`ars-to-revit`), signage (`ars-to-revit` route `signage`). **Built-in or loose?** The drawing set decides (it usually has separate lists); when it is silent: fixed to wall or floor and made to fit = built-in.
 
 **Dependencies.** Placement needs levels, grids, finished floors and the walls the item stands against (`ars-to-revit`). Family creation needs only Revit and the family templates.
 
@@ -58,7 +65,7 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 3. **Label provenance.** Every value is `EXPLICIT`, `DERIVED`, `MEASURED` (scaled from calibrated geometry) or `ASSUMED`. Anything not `EXPLICIT`/`DERIVED` gets `LOW CONFIDENCE` in the type Comments and the log.
 4. **Drawn but undimensioned → model it, then tag it** (`MEASURED`, `LOW CONFIDENCE`). **Not drawn → not modelled.** An item requested from a render only: allowed as a user override, Comments `NOT DRAWN, from render, LOW CONFIDENCE`.
 5. **The outer size and position must be right; the look may be simplified** to the LOD the user chose (§4). Say what was simplified.
-6. **Built-in means it fits.** The item is checked against the model it stands in (wall to wall, under the sill, under the ceiling). A misfit is reported with both numbers; the item is not resized to hide it.
+6. **Built-in means it fits.** A built-in item is checked against the model it stands in (wall to wall, under the sill, under the ceiling). A misfit is reported with both numbers; the item is not resized to hide it.
 7. **Traceability.** One family type per drawing code, Type Mark = the code, Type Comments = sheet and provenance. Every placed item carries a Mark and Comments.
 8. **No design decisions.** Report suspected drawing errors; do not correct them.
 9. **Never assume an API, template, parameter or tool exists.** Probe first (`references/revit-bridge.md` §2).
@@ -80,7 +87,7 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 - **Few supported core families, one type per code** (same user decision as doors and windows, 2026-11-25); items a core family cannot represent are built as one-off families and marked `IMPROVISED`. Which core families exist is decided from the first real drawing set (`references/casework-families.md` A5).
 - **Write to the right model.** Read `document.Title` before every write session. Never test on a model others are working on. Never `say_hello`.
 - **A timeout is not a failure:** wait, re-query, then decide; never re-run a write blindly (`references/revit-bridge.md`).
-- **One step per call** (create the family, then geometry, then flex, then save; load in one call, place in the next); scripts ≲ 4k characters.
+- **One step per call** (create the family, then geometry, then flex, then save; load in one call, place in the next); one call stays below about 6k characters (above about 8k it never starts: `references/revit-bridge.md` §4).
 - No AI name in family, type or element names. Keep the project's names (Indonesian where the drawings use them).
 - End every task with a short report: outcome first, what changed, what was **not** checked, one next step, "please save the Revit model".
 

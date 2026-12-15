@@ -2,6 +2,9 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-15 — renamed to `int-to-revit`, loose furniture added as a part
+- User decision: built-in and loose furniture family creation live under one interior skill. Folder and name changed from `furniture-builtin-to-revit`; `SKILL.md` v0.1.0 with routes `builtin` and `loose`; new `references/loose-furniture.md` (from the T-1 and SF-8 work). Earlier entries below keep the old name.
+
 ## 2026-12-15 — all 11 edge cases: parts table version 2, run generator, three-part build script
 - New `scripts/parts_table.py` (format, checker, helpers, jobs), `scripts/casework_run_parts.py` (runs, bays, tops, frames, panels; replaces `tall_cabinet_parts.py`, CB-1 reproduced), `scripts/revit/family_from_parts_1.cs` (builder), `_2.cs` (runner), `_run.cs` (parameters). Removed: `family_casework_from_parts.cs`, `family_furniture_from_parts.cs`, `tall_cabinet_parts.py` (their work is covered; history in git).
 - Run in Revit 2026: test families `ZZ-TEST-PARTS-V2-A` (casework template) and `-B` (furniture template): 5 solids, 2 voids, 2 cuts, volumes 229 / 3.991 / 24 / 3.446 / 36 l as calculated. Real items: SF-8 bench, table, planter; PTR.C-1. Loaded and placed as pilots, two check views, pictures looked at.

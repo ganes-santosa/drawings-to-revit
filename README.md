@@ -3,7 +3,7 @@
 Claude skills that turn construction drawings (PDF) into accurate Revit 2026 models through the Revit MCP:
 - `str-to-revit`: structural (setup, columns, beams, slabs, foundations, roof framing).
 - `ars-to-revit`: architectural (setup, walls, floors, ceilings, roofs, door/window families and placement).
-- `furniture-builtin-to-revit`: built-in furniture families and placement (skeleton, started 2026-12-15).
+- `int-to-revit`: interior furniture, built-in (Casework) and loose custom (Furniture): families and placement (started 2026-12-15).
 
 Start with `AGENTS.md` and `HANDOFF.md`.
 
