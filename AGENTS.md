@@ -1,17 +1,20 @@
 # AGENTS.md — rules for any AI working in this repo
 
 ## What this repo is
-This repo develops **two Claude skills** that turn construction drawings into an accurate Autodesk Revit 2026 model through the Revit MCP server:
+This repo develops **three Claude skills** that turn construction drawings into an accurate Autodesk Revit 2026 model through the Revit MCP server:
 - **`str-to-revit`** (`.claude/skills/str-to-revit/`): structural drawings → structural model.
 - **`ars-to-revit`** (`.claude/skills/ars-to-revit/`): architectural drawings → architectural model. Moved in from the `ars-to-revit` repo on 2026-11-25 (commit 6dc17fe there).
 
-They stay two skills (clear triggers, small rule sets) but share scripts and templates through `shared/`. The user is not a programmer: explain in plain language, keep answers short, ask when a decision is theirs.
+- **`int-to-revit`** (`.claude/skills/int-to-revit/`): interior drawings → furniture families and their placement. Two parts in one skill (user decision 2026-12-15): built-in furniture (Casework, route `builtin`) and loose custom furniture (Furniture, route `loose`). Started 2026-12-15 as `furniture-builtin-to-revit`, renamed the same day.
+
+They stay separate skills (clear triggers, small rule sets) but share scripts and templates through `shared/`. The user is not a programmer: explain in plain language, keep answers short, ask when a decision is theirs.
 
 Read `HANDOFF.md` first (where we left off), then the `SKILL.md` of the skill you are working on.
 
 ## Current focus (do not widen without being asked)
 - **STR:** setup (units, levels, grids), columns, beams, slabs, foundations, roof (`roof`, alias `framing`). Walls, stairs, reinforcement, connections and views were removed to stay focused (recoverable from git tag `v1.1.0`).
-- **ARS:** setup, walls, floors, ceilings, roofs (incl. glazed roofs), door/window families (`openings-create`), door/window placement (`openings-place`), facade glass (`facade`), envelope walls (`envelope`), signage (`signage`), floor zones and the coverage review (`coverage`), all added 2026-12-02 from RSUD field use. Floors are built **coverage first** (STR slab as the target, coverage gate per level). Parked: Revit rooms and room/finish schedules, stairs, railings, facade cladding, canopies, site, furniture, MEP, interior detailing, sheets/tags.
+- **INT (interior furniture):** built-in and loose custom furniture: family creation first (catalog → build → read back), then placement (built-in with a fit check). Fixed-size LOD 400 families from parts tables are run on one set (BI Modern Office); flexing, hardware, hosting and the audit are not.
+- **ARS:** setup, walls, floors, ceilings, roofs (incl. glazed roofs), door/window families (`openings-create`), door/window placement (`openings-place`), facade glass (`facade`), envelope walls (`envelope`), signage (`signage`), floor zones and the coverage review (`coverage`), all added 2026-12-02 from RSUD field use. Floors are built **coverage first** (STR slab as the target, coverage gate per level). Parked: Revit rooms and room/finish schedules, stairs, railings, facade cladding, canopies, site, furniture (now its own skills), MEP, interior detailing, sheets/tags.
 
 ## Shared files (one original, two copies)
 - Originals live in `shared/` (same relative paths as inside a skill, e.g. `shared/scripts/find_schedules.py`). Each skill keeps a copy because an installed skill can only rely on files in its own folder. Copies start with a `SHARED COPY - do not edit here` line.
@@ -47,9 +50,10 @@ Read `HANDOFF.md` first (where we left off), then the `SKILL.md` of the skill yo
 ```
 .claude/skills/str-to-revit/   structural skill (SKILL.md, DEVLOG.md, references/, workflows/, scripts/, assets/)
 .claude/skills/ars-to-revit/           architectural skill (same layout)
+.claude/skills/int-to-revit/           interior furniture skill: built-in and loose (same layout)
   assets/legacy/ (in each skill)       verbatim copies of the original KPwBI skills: evidence trail
 shared/                                originals of the shared scripts and templates (edit here)
-tools/sync_shared.py                   copies shared/ into both skills; --check verifies and runs both checkers
+tools/sync_shared.py                   copies shared/ into every skill; --check verifies and runs every checker
 samples/                               user's drawing sets (git-ignored); project logs in samples/<project>/_log/
 AGENTS.md, CLAUDE.md, HANDOFF.md       this file, pointer, session state
 ```

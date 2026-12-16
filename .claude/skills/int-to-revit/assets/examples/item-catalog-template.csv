@@ -1,0 +1,2 @@
+code,name_as_drawn,kind,plan_shape,width_mm,depth_mm,height_mm,size_basis,tiers_bottom_to_top_mm,bays_left_to_right_mm,chain_check,fronts,cutouts_or_fixtures,materials,levels_or_rooms,count_expected,source_sheet_page,provenance,detail_level,revit_family,revit_type_name,status,notes
+EXAMPLE-01,Kabinet filing,tall cabinet,straight,1000,500,2700,overall,plinth 100 + doors 780 + groove 20 + doors 1770 + adjuster 30,500 + 500,2700 ok; 1000 ok,2 doors low + 2 doors high,none,LM-2; MTL-1,lt.3-10,8,F.02 p1,EXPLICIT,fronts,,EXAMPLE-01 1000x500x2700,generator,example row - delete

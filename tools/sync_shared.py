@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the shared files into both skills, or check that nothing drifted.
+"""Copy the shared files into every skill, or check that nothing drifted.
 
   python tools/sync_shared.py          copy shared/<path> into every skill at the same <path>
   python tools/sync_shared.py --check  fail if a copy differs from shared/, then run each skill's check_skill.py
@@ -13,7 +13,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SHARED = REPO / "shared"
-SKILLS = [REPO / ".claude/skills/str-to-revit", REPO / ".claude/skills/ars-to-revit"]
+SKILLS = [REPO / ".claude/skills/str-to-revit", REPO / ".claude/skills/ars-to-revit",
+          REPO / ".claude/skills/int-to-revit"]
 NOTE = "SHARED COPY - do not edit here. Edit shared/{p} in the repo, then run tools/sync_shared.py"
 
 
