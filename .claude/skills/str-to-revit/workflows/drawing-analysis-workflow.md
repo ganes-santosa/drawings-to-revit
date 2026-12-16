@@ -1,6 +1,7 @@
 # Drawing analysis workflow (route: `analyze`; also Phase 1)
 
-1. **Locate inputs.** List files provided (PDF/DWG/images/IFC/schedules). Formats: PDF vector vs scanned; CAD. State what cannot be read.
+1. **Locate inputs.** List files provided (PDF/DWG/images/IFC/schedules). State what cannot be read.
+1b. **Grade the pages:** `scripts/sheet_triage.py scan <folder>` (vector / outlined / scan, resolution, duplicates, page count). Any scanned page → follow `references/raster-input.md` for the steps below; unusable pages are the first RFI.
 2. **Sheet inventory.** Table: sheet no. | title | revision/date | scale | existing/demo/new | type | zone | page. `pdftotext -layout`, `pdfinfo`, rendered thumbnails.
 3. **Scale and units.** Per view, from dimension strings or grid spacing; flag insets.
 4. **Reference frame.** Grids (name, spacing), levels (FFL/SFL, datum per sheet group), joints.

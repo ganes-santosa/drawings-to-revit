@@ -1,6 +1,6 @@
 # HANDOFF — where we left off
 
-Last updated: 2026-12-02 (both RSUD improvement briefs integrated; see the section below) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
+Last updated: 2026-12-16 (raster input for scanned sets added; see the section below) · Repo state: this repo, now named **drawings-to-revit**, holds **two skills** (STR and ARS) plus `shared/` and `tools/`. The move-in of `ars-to-revit` and the shared folder are committed and pushed. Tag `v1.1.0` (STR, points one commit before its version fix, left as is on purpose).
 - Git remote `origin` = `https://github.com/ganes-santosa/drawings-to-revit.git` (GitHub repo renamed from `str-to-revit` on 2026-11-25; the old address redirects).
 - Local folder: rename `D:\Outpost\Coding\str-to-revit` → `D:\Outpost\Coding\drawings-to-revit` is pending; it was blocked while a session had it open. The old `ars-to-revit` folder's `samples` junction points at the old path.
 
@@ -8,6 +8,13 @@ Last updated: 2026-12-02 (both RSUD improvement briefs integrated; see the secti
 - `ars-to-revit` copied in byte-identical from `D:\Outpost\Coding\ars-to-revit` (commit 6dc17fe; its GitHub repo `ganes-santosa/ars-to-revit` and the local folder were left untouched). Whether to archive that repo is the user's call.
 - `shared/` holds the one original of: `find_schedules.py` (one engine, `--discipline str|ars`; both rankings regression-tested unchanged on DRC and KPwBI), `check_skill.py`, `pdf_calibrate.py`, `scripts/revit/find_duplicates.cs`, the RFI template and **one project log template for both disciplines**. `tools/sync_shared.py` copies them into both skills; `--check` verifies and runs both checkers.
 - Done 2026-12-02: the Revit bridge behaviour of both skills is merged into `shared/references/revit-bridge.md`. Candidates to share next (need a careful content merge, not a copy): units/coordinates/levels in both `project-setup.md`, modal-dialog rows in both `troubleshooting.md`.
+
+## Raster input for scanned sets (2026-12-16, cloud session, branch `claude/project-thread-6b99t7`)
+The user's worst input so far: the Soekarno-Hatta terminal tender DED (on the PC: `E:\TENDER 2026\LANJUTAN REVITALISASI BANDARA SOEKARNO HATTA\DED`, 35 drawing PDFs, not in the samples). Every page is a picture of a signed A3 print. Structure 300 dpi (good), architecture 150 dpi through Canva (limited) and one file at 48 dpi (unusable; it holds the door/window sheets).
+- New shared: `scripts/sheet_triage.py`, `scripts/raster_grid.py`, `references/raster-input.md`, route `raster` in both skills, triage as step 1b of the analysis workflows, "Input quality" in the project log template. `pdfio.py`: `images()` and fallback to the other library.
+- Tested on the real scans, no Revit: triage of 11 files; arrival corridor beam plan SH-01-1105 calibrated, 51 beam spans read and drawn over the scan (outputs in the project files folder `soetta-ded-review-2026-12-16/`).
+- **Not done:** angled / radial grids (the main terminal), architecture walls from the 150 dpi scans, automatic reading of letters, a second independent read, anything in Revit. The other arrival corridor sheets (SH-01-1101 to 1104, 1106) are not read.
+- **Next:** (1) the user asks the tender owner for originals of architecture part 2 and the missing sheets; (2) read columns and foundations of the arrival corridor (SH-01-1101..1104), compare with the beam table, then place on a scratch model; (3) try one 150 dpi architecture partial plan at room level; (4) rotated calibration for angled wings.
 
 ## RSUD improvement briefs (2026-12-02, cloud session, branch `claude/project-thread-66wt6o`, one pull request)
 The RSUD Cakung modelling agent handed over two briefs. The user asked to integrate them one by one, committed separately in one pull request (the user's go-ahead to commit and push to that branch).

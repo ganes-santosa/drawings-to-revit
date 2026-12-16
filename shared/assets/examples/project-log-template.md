@@ -5,6 +5,7 @@ One log per project, shared by the structural (str) and architectural (ars) skil
 ## Common (whichever skill sets up first)
 - Drawing sets: discipline, parts, sheets, revisions, dates · Revit version · active Revit document title · Date
 - Project process (read first, it overrides the skill's logging and reporting defaults): instructions file · status board · timelog · package documents and their owners · exports folder (`_log\exports\`)
+- Input quality (`sheet_triage.py`, before any reading): file | pages | class (vector / outlined / scan) | dpi | mm per pixel at the sheet scale | grade (usable / limited / unusable) · duplicate files · sheets in the drawing list vs pages found · RFI sent for unusable or missing sheets (`raster-input.md`)
 - Superseded sheets: sheet | superseded by (addendum, sheet, date) · sheets not reissued stay in force
 - Units & scale · Plan coordinate system: x = …, y = … · Revit conversion: X = …, Y = … (axis flip?), ft = mm/304.8
 - Slab joints (position, width; floors stop on both sides) · Levels: name | FFL | SFL by zone (each zone's plan extent: polygon or grid range, so scripts can look up the expected offset at any point) | source sheet · conflicts between plan, section and elevation levels · Height chain (slab top → beam top → column base → cap top)

@@ -2,6 +2,14 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-16 — raster input: scanned drawing sets (unreleased)
+- Source: the Soekarno-Hatta terminal tender set (Soetta), every page a picture of a signed A3 print. Cloud session, no Revit.
+- New shared `scripts/sheet_triage.py` (page class, resolution, grade, duplicates, page count) and `scripts/raster_grid.py` (grid bubbles found in the picture, `fit` writes the usual `cal.json`); `pdfio.py` gained `images()` and falls back to the other PDF library when one cannot open a file (the merged scans open in PyMuPDF only). All pass `--selftest` on both libraries.
+- New shared `references/raster-input.md` and route `raster` (`scan`, `scanned`, `triage`); triage is step 1b of the analysis workflow; project log template gained "Input quality".
+- Run on the real scans, structure sheet only `[VERIFIED Soetta 2026-12-16]`: triage of 11 files / 474 pages; sheet SH-01-1105 calibrated from 14 bubbles (bays within 2.1 px, one pixel = 16 mm), a planted misread refused, 51 beam spans read from tiles and drawn over the scan (34 on grids, 17 LOW CONFIDENCE).
+- Architecture scans (150 dpi, 68 mm per pixel at 1:400; part 2 at 48 dpi unusable) were graded, not read: walls from scans are untested.
+- Open: angled / radial grids, reading letters automatically, double reading, nothing placed in Revit.
+
 ## 2026-12-02 — RSUD improvement brief 2: floors by coverage, envelope, signage (unreleased)
 - Source: brief from the RSUD Cakung ARS agent, kept in `assets/field-reports/2026-12-02-rsud-cakung-ars-floors-envelope.md`. `[VERIFIED RSUD-ARS 2026-12-02]` = run by that agent on RSUD Lt1 (one level of one project).
 - **`floors.md` Stage B rewritten "coverage first"** (F0–F8): the STR slab top faces are the coverage target, the remainder is cut by solid Boolean, open regions are split by blades, the finish comes from tags with a recorded basis, floors are built from exact outlines, and a **coverage gate per level** closes the work. Zones are un-parked as part of the floors route; Revit Room elements and room schedules stay parked.

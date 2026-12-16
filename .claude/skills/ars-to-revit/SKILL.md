@@ -52,6 +52,7 @@ Every route loads this file plus the files listed. Also grep `references/lessons
 | `signage` (`sign`, `logo`) | `references/signage.md`, `references/openings-families.md` | Signs and logos as Generic Model families |
 | `coverage` (`cover`, `gaps`) | `workflows/quality-control-workflow.md`, `references/model-validation.md`, `references/floors.md`, `references/roofs.md` | Model-wide completeness review: floor on every slab area, cover above every room |
 | `api` (`automation`, `mcp`, `probe`, `bridge`) | `references/revit-bridge.md`, `references/revit-api-and-automation.md` | Bridge behaviour (shared with STR), probing, script limits, finding what the user points at |
+| `raster` (`scan`, `scanned`, `triage`) | `references/raster-input.md`, `references/drawing-interpretation.md` | Scanned or picture-only sets: grade the pages first, calibrate on bubbles, read in tiles, confidence on every element |
 | `revise` (`addendum`, `revision`, `diff`) | `workflows/revision-workflow.md`, `references/drawing-interpretation.md` | A reissued set or addendum: list the differences first, adopt point by point |
 | `review` (`qc`, `validate`, `check`, `audit`) | `workflows/quality-control-workflow.md`, `references/model-validation.md`, `references/building-logic.md` | Compare model to drawings; report |
 | `troubleshoot` (`debug`, `fix`, `error`) | `references/troubleshooting.md`, then the element reference for the failing element | Diagnose the current problem |

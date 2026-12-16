@@ -75,3 +75,8 @@
 - #walls [VERIFIED RSUD-ARS 2026-12-02] Auto-join pulls a moved wall end back: DisallowWallJoinAtEnd before changing the location curve → envelope.md, walls.md B5b
 - #families [VERIFIED RSUD-ARS 2026-12-02] Generic Model signage: NewModelText + CreateViaThicken logo; ModelTextType size/bold via LookupParameter; fit width by bbox → signage.md
 - #api [VERIFIED RSUD-ARS 2026-12-02] A file committed through the device bridge can be stale for a few seconds when Revit reads it; Cancel (not OK) on unexpected dialogs → revit-bridge.md §5, §9
+
+## 2026-12-16 — scanned set (Soetta terminal tender), scripts run on the scans, no Revit
+- #drawings #raster [VERIFIED Soetta 2026-12-16] every reading tool returns nothing on a scan; grade pages first (`sheet_triage.py`): 300 dpi usable, 150 dpi limited, 48 dpi unusable → raster-input.md §2
+- #calibration #raster [VERIFIED Soetta 2026-12-16] bubbles found in the picture, bays within 2.1 px on a 300 dpi scan; printed scale 4 % off (print fitted to paper): the dimension chain governs → raster-input.md §4
+- #drawings #raster [VERIFIED Soetta 2026-12-16] some merged scan PDFs open in PyMuPDF but not pdfplumber; `pdfio.py` falls back by itself
