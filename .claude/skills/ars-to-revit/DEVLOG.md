@@ -5,6 +5,7 @@ Newest first. Record structure changes, verified workflows, unresolved issues. T
 ## 2026-12-16 — walls from scans: first tests (unreleased)
 - User concern: walls barely work on good PDFs, so scans need heavy emphasis. New `scripts/raster_walls.py` (`find` wall bands by thickness and faces, `anchor` them to written dimension chains, `score`, `--selftest`) and `references/walls-from-scans.md` (loaded by route `raster`).
 - Run on the Soetta scans `[VERIFIED Soetta 2026-12-16]`, judged on overlays, no Revit: toilet ceiling plan 1:100 (17 mm/px) 31 candidates, clean; same toilet floor plan 53 candidates with about 20 false; partial plan 1:400 (68 mm/px, angled wing) not usable. Anchoring: 17 of 19 walls across x tied to a chain tick; a misread digit caught because two chains did not add up.
+- Walls read by eye from a gridded tile of the 1:400 plan (user question: AI instead of script): 41 walls incl. the angled ones, drift 2–5 px (150–350 mm), short partitions skipped → `walls-from-scans.md` §2b `[EXPERIMENTAL Soetta]`.
 - Open: angled / curved walls, 1:400 plans, doors, wall types, a hand-made truth list, anything in Revit.
 
 ## 2026-12-16 — raster input: scanned drawing sets (unreleased)

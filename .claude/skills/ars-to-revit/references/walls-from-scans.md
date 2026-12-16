@@ -26,6 +26,13 @@ Defaults that follow (for when the set gives no better source; the drawings deci
 4. Walls that stay `MEASURED`, doors (gaps in a band are not read), angled and curved walls: add by eye from the tile, each `LOW CONFIDENCE`, or ask.
 5. Table → overlay shown to the user → corrections into the table → pilot one wall → place → audit (`walls.md`, workflow Stage B).
 
+## 2b. Reading walls by eye (the AI looks at the picture) `[EXPERIMENTAL Soetta 2026-12-16, one tile, one read]`
+User question 2026-12-16: can the AI identify walls directly instead of a script. Tried on the 1:400 partial plan where `find` failed (radial wing, 68 mm per pixel): a tile enlarged 3× with a labelled pixel grid every 50 px, walls listed by eye as end points, then drawn over the tile.
+- **What it gave:** 41 walls, including every long angled wall the script cannot see; doors, furniture, grid lines and conveyors were not mistaken for walls.
+- **What it did not:** position drifts 2–5 scan pixels (150–350 mm here), more towards the far end of long walls; short partitions (toilet cubicles, wudhu walls) were skipped; nothing tells you a wall was skipped.
+- **Division of work (default):** the eye decides WHICH walls exist, what each one connects to (column, grid, other wall) and where doors are; grids, written dimensions and, on clean large-scale views, `find` + `anchor` give the numbers. Never place a wall from eye-read pixel coordinates alone without `LOW CONFIDENCE` and the ± written.
+- Always read from a **gridded tile** (labelled pixel or mm grid) and always draw the result back over the tile and look again: the second look is where skipped and drifting walls show.
+
 ## 3. Not solved
 - `[OPEN]` Walls at an angle or on a curve (most of the Soetta main terminal): the finder reads only walls along the page axes. A rotated view per wing is the next thing to build.
 - `[OPEN]` 1:400 partial plans at 150 dpi: no method here works. They locate rooms; they do not give walls.
