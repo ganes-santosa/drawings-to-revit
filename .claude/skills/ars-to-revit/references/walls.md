@@ -4,6 +4,8 @@
 > Last reviewed: 2026-11-25 (A1–A3 from the KPwBI sheets) · Revit tested: none yet in this skill.
 > Order of work: `workflows/element-modeling-workflow.md`. Hosting, joins, enclosure, heights: `building-logic.md`. Layers, materials, names: `types-and-materials.md`.
 
+> **Scanned plans:** the reading step is in `walls-from-scans.md` (`scripts/raster_walls.py`); load it with route `raster`. Thickness never comes from pixels.
+
 ## 1. Scope
 Basic (layered) walls: interior and exterior, partitions, parapets. Curtain walls (window strips, storefronts, skins) and the walls that host them: `facade.md`. Not here: facade cladding/niches (parked, `assets/legacy/`), structural walls (STR skill).
 

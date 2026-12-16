@@ -2,6 +2,11 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-16 — walls from scans: first tests (unreleased)
+- User concern: walls barely work on good PDFs, so scans need heavy emphasis. New `scripts/raster_walls.py` (`find` wall bands by thickness and faces, `anchor` them to written dimension chains, `score`, `--selftest`) and `references/walls-from-scans.md` (loaded by route `raster`).
+- Run on the Soetta scans `[VERIFIED Soetta 2026-12-16]`, judged on overlays, no Revit: toilet ceiling plan 1:100 (17 mm/px) 31 candidates, clean; same toilet floor plan 53 candidates with about 20 false; partial plan 1:400 (68 mm/px, angled wing) not usable. Anchoring: 17 of 19 walls across x tied to a chain tick; a misread digit caught because two chains did not add up.
+- Open: angled / curved walls, 1:400 plans, doors, wall types, a hand-made truth list, anything in Revit.
+
 ## 2026-12-16 — raster input: scanned drawing sets (unreleased)
 - Source: the Soekarno-Hatta terminal tender set (Soetta), every page a picture of a signed A3 print. Cloud session, no Revit.
 - New shared `scripts/sheet_triage.py` (page class, resolution, grade, duplicates, page count) and `scripts/raster_grid.py` (grid bubbles found in the picture, `fit` writes the usual `cal.json`); `pdfio.py` gained `images()` and falls back to the other PDF library when one cannot open a file (the merged scans open in PyMuPDF only). All pass `--selftest` on both libraries.

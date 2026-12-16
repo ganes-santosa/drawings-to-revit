@@ -80,3 +80,5 @@
 - #drawings #raster [VERIFIED Soetta 2026-12-16] every reading tool returns nothing on a scan; grade pages first (`sheet_triage.py`): 300 dpi usable, 150 dpi limited, 48 dpi unusable → raster-input.md §2
 - #calibration #raster [VERIFIED Soetta 2026-12-16] bubbles found in the picture, bays within 2.1 px on a 300 dpi scan; printed scale 4 % off (print fitted to paper): the dimension chain governs → raster-input.md §4
 - #drawings #raster [VERIFIED Soetta 2026-12-16] some merged scan PDFs open in PyMuPDF but not pdfplumber; `pdfio.py` falls back by itself
+- #walls #raster [VERIFIED Soetta 2026-12-16] on a scan a wall is a band: found cleanly on a 1:100 ceiling plan (17 mm/px), with ~20 false on the furnished floor plan, not at all on 1:400 (68 mm/px) → walls-from-scans.md §1
+- #walls #raster [VERIFIED Soetta 2026-12-16] two dimension chains of one side must add up: caught 1460 read as 1480; pixels choose the chain tick, the tick gives the number (17 of 19 walls) → walls-from-scans.md §2
