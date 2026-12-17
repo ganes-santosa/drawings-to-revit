@@ -2,6 +2,12 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-17 — walls frame first: grids are the reference (unreleased)
+- User rule: the model grids are the reliable reference; walls are understood through them instead of being read one by one. New `scripts/wall_frame.py` (`grids`, `regularise`, `--selftest`) and `references/walls-frame-first.md`, routed from `walls` and `raster`; SKILL rule 6 extended (grids are the reference, not a magnet); `walls.md` B1; `walls-from-scans.md` §2c; "Frames / zones" line in the shared project log template.
+- Frames: square (parallel/square grid lines) or fan (three or more grid lines through one centre). Blocks of touching walls take the best-fitting frame; walls are turned to it within a limit set by the source (vector 0.2, scan 2.5, eye 4 deg `[EXPERIMENTAL Soetta]`), share lines, close ends; off-frame walls are kept as drawn and listed.
+- Run on the Soetta 1:350 eye-read tile `[VERIFIED Soetta 2026-12-17]`, overlay looked at, no Revit: grids 7..9' meet in one centre (0.16 deg), 40 of 41 walls on the fan, 1 off-frame; 9 of 12 long walls measured from the ink agree with the fan to 0.3 deg. Square toilet view: median movement 0, max 10 mm.
+- Not done: positions (still from the reading), arc walls, ring grids, a regular vector set, placing from model grids in Revit `[THEORY]`.
+
 ## 2026-12-16 — walls from scans: first tests (unreleased)
 - User concern: walls barely work on good PDFs, so scans need heavy emphasis. New `scripts/raster_walls.py` (`find` wall bands by thickness and faces, `anchor` them to written dimension chains, `score`, `--selftest`) and `references/walls-from-scans.md` (loaded by route `raster`).
 - Run on the Soetta scans `[VERIFIED Soetta 2026-12-16]`, judged on overlays, no Revit: toilet ceiling plan 1:100 (17 mm/px) 31 candidates, clean; same toilet floor plan 53 candidates with about 20 false; partial plan 1:400 (68 mm/px, angled wing) not usable. Anchoring: 17 of 19 walls across x tied to a chain tick; a misread digit caught because two chains did not add up.

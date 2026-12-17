@@ -82,3 +82,5 @@
 - #drawings #raster [VERIFIED Soetta 2026-12-16] some merged scan PDFs open in PyMuPDF but not pdfplumber; `pdfio.py` falls back by itself
 - #walls #raster [VERIFIED Soetta 2026-12-16] on a scan a wall is a band: found cleanly on a 1:100 ceiling plan (17 mm/px), with ~20 false on the furnished floor plan, not at all on 1:400 (68 mm/px) → walls-from-scans.md §1
 - #walls #raster [VERIFIED Soetta 2026-12-16] two dimension chains of one side must add up: caught 1460 read as 1480; pixels choose the chain tick, the tick gives the number (17 of 19 walls) → walls-from-scans.md §2
+- #walls #grids [VERIFIED Soetta 2026-12-17] read walls through the grids: on the radial arrival area six grid lines meet in one centre and the walls follow the rays (9 of 12 measured to 0.3 deg); tying 41 eye-read walls to that fan removed the wonky directions, not the position error → walls-frame-first.md
+- #walls #grids [EXPERIMENTAL Soetta] a first version gave each block of walls ONE direction from the nearest grid: wrong on a fan (walls two bays apart differ by 3 deg). The direction is a property of the place in the frame, not of the block → walls-frame-first.md §2

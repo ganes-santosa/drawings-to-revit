@@ -47,6 +47,8 @@ Every code in the legend and every wall-type tag on the plans resolves to a type
 
 ## B. Placement
 ### B1. Positions and heights
+**Frame first (user rule 2026-12-17):** grids are in the model and checked before any wall is read; each wall is then recorded relative to them (which grid it runs with, offset, what its ends meet) and straightened to its frame with `scripts/wall_frame.py`: `walls-frame-first.md`. Square, turned and radial parts are zones with their own frame.
+
 Plan line pairs (centre and thickness from the pair, calibrated per sheet `[IMPORTED KPwBI-ARS]`); dimension chains; wall-type plan for the type; sections for base and top.
 
 ### B2. Instance table

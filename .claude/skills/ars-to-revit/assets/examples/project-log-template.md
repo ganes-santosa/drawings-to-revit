@@ -11,6 +11,7 @@ One log per project, shared by the structural (str) and architectural (ars) skil
 - Units & scale · Plan coordinate system: x = …, y = … · Revit conversion: X = …, Y = … (axis flip?), ft = mm/304.8
 - Slab joints (position, width; floors stop on both sides) · Levels: name | FFL | SFL by zone (each zone's plan extent: polygon or grid range, so scripts can look up the expected offset at any point) | source sheet · conflicts between plan, section and elevation levels · Height chain (slab top → beam top → column base → cap top)
 - Grids: name | position (from the dimension chain) | source · Model grid vs dimension chain differences (do not snap to model grids)
+- Frames / zones (ARS `walls-frame-first.md`): frame | kind (square / radial: centre) | grids in it | area it covers · walls confirmed off-frame
 - Calibration per sheet: file | page | method (bubbles / lines) | bubble size | knots file (`cal.json`) | self-check: worst bubble residual (pt), known on-grid element (mm)
 - STR / ARS relationship: structure built in this file or linked · transform · differences between the disciplines (asked, never ranked)
 - Discipline precedence when ARS and STR differ (asked once; RSUD: STR governs, undrawn elements are not invented and get an RFI tag) · date and who decided

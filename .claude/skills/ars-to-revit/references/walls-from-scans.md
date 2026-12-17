@@ -33,6 +33,9 @@ User question 2026-12-16: can the AI identify walls directly instead of a script
 - **Division of work (default):** the eye decides WHICH walls exist, what each one connects to (column, grid, other wall) and where doors are; grids, written dimensions and, on clean large-scale views, `find` + `anchor` give the numbers. Never place a wall from eye-read pixel coordinates alone without `LOW CONFIDENCE` and the ± written.
 - Always read from a **gridded tile** (labelled pixel or mm grid) and always draw the result back over the tile and look again: the second look is where skipped and drifting walls show.
 
+## 2c. Frame first
+After either reading (script or eye) run `wall_frame.py regularise` with the sheet's grid lines: `walls-frame-first.md`. It removes the wonky directions (tested on the eye-read tile, radial grid) and leaves positions to the dimension chains.
+
 ## 3. Not solved
 - `[OPEN]` Walls at an angle or on a curve (most of the Soetta main terminal): the finder reads only walls along the page axes. A rotated view per wing is the next thing to build.
 - `[OPEN]` 1:400 partial plans at 150 dpi: no method here works. They locate rooms; they do not give walls.
