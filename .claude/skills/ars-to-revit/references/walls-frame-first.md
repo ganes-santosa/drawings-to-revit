@@ -28,6 +28,9 @@ A building is drawn grids first, then walls **along** or **across** a grid. Read
 5. The framed table (`relation`, `offset`, `zone`, `turned_deg`, `moved`, `flag`) feeds the instance table. Positions then get tied to written dimensions as before (`walls-from-scans.md` §2 on scans).
 6. **Place from the model grids `[THEORY]`, not run:** compute each wall's line in Revit from the named model grid (parallel at the offset; on a fan: the ray from the model's fan centre at the recorded share between two grids) and its ends from the walls or grids it meets. This way a wall is right relative to the building even when the page scale is slightly off.
 
+## 3b. Walls run through openings (user rule 2026-12-17)
+A door needs a host, so a wall is never left as two pieces with a gap at a door. Give `regularise` the openings (`--openings openings.csv`: id, x0, y0, x1, y1, jamb to jamb, same unit as the walls). Each opening is treated as a piece of wall: it is joined with the walls on its line that touch it, and the run becomes one wall (`openings` column lists what it hosts). An opening with no wall read on its line gets a wall made from the opening itself, flagged LOW CONFIDENCE: confirm its type and how far it runs. The report must say every opening is hosted before anything is placed. Where openings come from: door symbols of the sheet (BRIN: the frame line between two jamb marks), or the door/window placement table.
+
 ## 4. Evidence `[VERIFIED Soetta 2026-12-17]`
 Soekarno-Hatta arrival area, architecture part 1 page 5, 1:350 partial plan at 150 dpi (59 mm per pixel), 41 walls read by eye the day before (wonky: each wall had its own slightly different direction):
 - The six grid lines 7 … 9' were measured from their bubbles. They meet in **one centre** (worst line 0.16° off), are 1.64° apart, and the bubbles sit on one arc: the tool reported a radial fan without being told.
@@ -35,6 +38,7 @@ Soekarno-Hatta arrival area, architecture part 1 page 5, 1:350 partial plan at 1
 - After `regularise --source eye`: 40 of 41 walls on the fan, 1 kept off-frame (5.7° off: confirm). Walls moved 47 mm median, 142 mm at most. On the overlay the walls follow the printed ones where the eye reading had drifted.
 - Square view (toilet TO-02 ceiling plan, 31 walls from `raster_walls.py`): median movement 0, at most 10 mm.
 - **Regular vector set, placed in Revit `[VERIFIED BRIN 2026-12-17]`:** BRIN lab, sheet A-016 (wall layout, ground floor), 55 orthogonal model grids. The PDF under the user's view lined up with the model grids to about 10 mm. 404 bands read from the green wall linework, one square frame, nothing turned, at most 27 mm moved: the rule leaves a regular plan alone. 335 walls placed (type DINDING Bata Ringan 125, ground floor to mezzanine) in 60-wall batches, 0 new warnings. Not placed: 69 thick bands (exterior walls with insulation, 210–360 mm: type to decide), 50 mm sandwich and insulation walls (too thin for the band reader), and walls stop at door gaps.
+- **Doors `[VERIFIED BRIN 2026-12-17]`:** the first placement stopped walls at door gaps (user: "walls have to be drawn in order for doors to host"). With `--openings` (156 door symbols of A-016): 166 wall pieces joined into 108 runs, 404 walls became 346, all 156 openings hosted, 9 of them on a wall made from the opening only. Re-placed: 333 walls, 0 new warnings. Doors themselves not placed yet.
 - Batches of 60 walls per bridge call ran in seconds; 335 in one call timed out and rolled back.
 
 ## 5. Not solved

@@ -56,6 +56,7 @@ mark · type · start/end (mm, plan system) · location line (centre / finish fa
 
 ### B2b. Clean the table before placing `[THEORY]` (STR lesson: clean first, then audit)
 1. De-duplicate (double-traced lines, same wall on two sheets).
+1b. **A wall continues through every door and window** (user rule 2026-12-17, repeated complaint: openings left as gaps have no host). A plan draws a wall as pieces between openings; the model wall is one run, and the opening cuts it. Read the openings (jamb to jamb) and join the pieces: `wall_frame.py regularise … --openings openings.csv` `[VERIFIED BRIN 2026-12-17]`. Gate before placing: every opening has a host wall in the table; an opening with no wall read on its line still gets a wall (flagged LOW CONFIDENCE), never a gap.
 2. **Merge collinear runs** of the same type/level/height that touch (walls whole) `[IMPORTED KPwBI-ARS]`.
 3. **Snap ends**: each end lands on another wall's location line or face (T) or meets it at a corner (L); close gaps < tolerance; no overshoot past the target wall.
 4. Check each drawn room is a closed loop.

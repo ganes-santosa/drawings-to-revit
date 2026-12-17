@@ -31,6 +31,11 @@ A square-grid building is the one-zone case of the same thing: nothing is specia
       --join     how close an end must be to another wall to count as touching (default 12 units)
       --line-tol walls of one block and direction closer than this share one line (default 3 units)
       --unit-mm  mm per unit, to print movements in mm
+      --openings openings.csv (id, x0, y0, x1, y1: each door / window opening, jamb to jamb, same unit).
+                 A WALL CONTINUES THROUGH A DOOR: the door needs a host.  Each opening is joined with the
+                 walls on its line that touch it (--open-reach along, --open-off across, default 300 / 150
+                 units = mm) and the run becomes one wall.  An opening with no wall on its line gets a
+                 wall made from the opening itself, flagged LOW CONFIDENCE.
       Output columns added: block, zone (frame), relation, offset (to the named grid; on a fan: distance
       from the centre), moved, turned_deg, flag.
 
@@ -340,6 +345,86 @@ def regularise(walls, grids, tol, join=12.0, line_tol=3.0):
     return out, report, frames
 
 
+def bridge_openings(walls, openings, reach=300.0, off=150.0):
+    """A wall continues through a door: the door needs a host.  walls = framed rows; openings = rows
+    (id, x0, y0, x1, y1) of door / window openings read from the sheet (jamb to jamb), same unit.
+    An opening is treated as a piece of wall: it is joined with the walls that lie on its line and
+    touch it, and the whole run becomes ONE wall.  Returns (new wall list, report lines)."""
+    def adiff(a, b):
+        return min((a - b) % 180.0, (b - a) % 180.0)
+    n = len(walls)
+    nodes = [dict(w) for w in walls] + [dict(o, _open=True) for o in openings]
+    par = list(range(len(nodes)))
+
+    def find(i):
+        while par[i] != i:
+            par[i] = par[par[i]]; i = par[i]
+        return i
+    for oi in range(n, len(nodes)):
+        o = nodes[oi]
+        if length(o) == 0:
+            continue
+        od = direction(o); ca, sa = math.cos(math.radians(od)), math.sin(math.radians(od))
+        os_ = sorted((o["x0"] * ca + o["y0"] * sa, o["x1"] * ca + o["y1"] * sa))
+        for wi in range(len(nodes)):
+            w = nodes[wi]
+            if wi == oi or length(w) == 0 or str(w.get("flag", "")).startswith("OFF-FRAME"):
+                continue
+            if adiff(direction(w), od) > 1.0 or abs(pt_line(*mid(w), o)) > off:
+                continue
+            ws = sorted((w["x0"] * ca + w["y0"] * sa, w["x1"] * ca + w["y1"] * sa))
+            if ws[0] - reach <= os_[1] and os_[0] - reach <= ws[1]:                 # touching or overlapping along the line
+                par[find(wi)] = find(oi)
+    comps = {}
+    for i in range(len(nodes)):
+        comps.setdefault(find(i), []).append(i)
+    out, rep, lone = [], [], 0
+    for members in comps.values():
+        ws = [nodes[i] for i in members if i < n]
+        os2 = [nodes[i] for i in members if i >= n]
+        if not os2:
+            out.extend(ws); continue
+        base = ws or os2
+        L = sum(length(w) for w in base)
+        a = direction(max(base, key=length))
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        o = sum(length(w) * (-mid(w)[0] * sa + mid(w)[1] * ca) for w in base) / L       # the walls give the line, not the door symbol
+        st = [x * ca + y * sa for w in ws + os2 for x, y in ((w["x0"], w["y0"]), (w["x1"], w["y1"]))]
+        s0, s1 = min(st), max(st)
+        m = dict(max(ws, key=length)) if ws else {"block": "", "zone": "", "relation": "", "offset": "", "turned_deg": "", "moved": ""}
+        m["id"] = "+".join(str(w["id"]) for w in ws) if ws else "open-" + str(os2[0]["id"])
+        m["x0"], m["y0"], m["x1"], m["y1"] = (round(v, 2) for v in (s0 * ca - o * sa, s0 * sa + o * ca, s1 * ca - o * sa, s1 * sa + o * ca))
+        m["openings"] = " ".join(str(x["id"]) for x in os2)
+        if not ws:
+            lone += 1
+            m["flag"] = "HOST WALL NOT READ: wall made from the opening only, LOW CONFIDENCE (thin wall? check the type and how far it runs)"
+        elif len(ws) > 1:
+            m["flag"] = (str(m.get("flag", "")) + " " if m.get("flag") else "") + f"merged {len(ws)} walls through {len(os2)} opening(s): check they are one type"
+        out.append(m)
+        rep.append((m["id"], len(ws), len(os2)))
+    # close the new ends onto crossing walls
+    for m in out:
+        if not m.get("openings"):
+            continue
+        a = direction(m)
+        for k in ("0", "1"):
+            ex, ey = m["x" + k], m["y" + k]
+            best = None
+            for c in out:
+                if c is m or length(c) == 0 or adiff(direction(c), a) < 30.0 or pt_seg(ex, ey, c) > reach:
+                    continue
+                x = line_x((ex, ey), a, (c["x0"], c["y0"]), direction(c))
+                if x and (best is None or math.hypot(x[0] - ex, x[1] - ey) < math.hypot(best[0] - ex, best[1] - ey)):
+                    best = x
+            if best and math.hypot(best[0] - ex, best[1] - ey) <= reach:
+                m["x" + k], m["y" + k] = round(best[0], 2), round(best[1], 2)
+    for w in out:
+        w.setdefault("openings", "")
+    used = set(x for m in out for x in str(m["openings"]).split())
+    return out, {"openings": len(openings), "hosted": len(used), "runs": len(rep), "merged_walls": sum(r[1] for r in rep),
+                 "from_opening_only": lone, "walls_before": n, "walls_after": len(out)}
+
+
 def pt_inf(px, py, w):
     if length(w) == 0:
         return 0.0
@@ -396,8 +481,18 @@ def cmd_regularise(n):
         print(f"walls that follow another frame than their block: {len(other)} (ids " + ", ".join(str(w["id"]) for w in other) + "): confirm the zone")
     print(f"moved: median {fmt(moved[len(moved) // 2])}, max {fmt(moved[-1])}; off-frame walls kept as drawn: {len(off)}"
           + (" (ids " + ", ".join(str(w["id"]) for w in off) + ")" if off else ""))
+    extra = []
+    if n.openings:
+        ops = read_walls(n.openings)
+        out, br = bridge_openings(out, ops, n.open_reach, n.open_off)
+        extra = ["openings"]
+        print(f"openings: {br['openings']} read, every one needs a host wall. {br['runs']} wall runs now pass through them "
+              f"({br['merged_walls']} wall pieces joined; {br['walls_before']} walls -> {br['walls_after']}); "
+              f"{br['from_opening_only']} opening(s) had no wall read on their line: a wall was made from the opening itself, LOW CONFIDENCE")
+        if br["hosted"] != br["openings"]:
+            print(f"  WARNING: {br['openings'] - br['hosted']} opening(s) still without a host")
     path = n.out or n.walls.replace(".csv", "-framed.csv")
-    keys = ["id"] + (["name"] if any("name" in w for w in out) else []) + ["x0", "y0", "x1", "y1", "block", "zone", "relation", "offset", "moved", "turned_deg", "flag"]
+    keys = ["id"] + (["name"] if any("name" in w for w in out) else []) + ["x0", "y0", "x1", "y1", "block", "zone", "relation", "offset", "moved", "turned_deg", "flag"] + extra
     with open(path, "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore", restval="")
         wr.writeheader(); wr.writerows(out)
@@ -549,9 +644,18 @@ def selftest():
     raw = max(abs(diff90(direction(noisy(t, 3)), direction(t))) for t in truth)
     assert err < 0.15 and all(w["zone"].startswith("fan") for w in out), (err, [w["zone"] for w in out])
     assert "radial" in out[0]["relation"] and "across the fan" in out[2]["relation"], (out[0]["relation"], out[2]["relation"])
+    # 5. doors: a wall drawn in two pieces around a door becomes one wall; a door with no wall read still gets a host
+    two = [W("a", 0, 0, 2000, 0), W("b", 3000, 0, 6000, 0), W("c", 6000, -3000, 6000, 3000), W("d", 0, 3000, 2500, 3000)]
+    ops = [W("D1", 2000, 5, 3000, 5), W("D2", 2500, 3000, 3500, 3000), W("D3", 9000, 9000, 9900, 9000)]
+    got, br = bridge_openings(two, ops)
+    ids = {w["id"]: w for w in got}
+    assert "a+b" in ids and abs(ids["a+b"]["x0"]) < 1e-6 and abs(ids["a+b"]["x1"] - 6000) < 1e-6 and abs(ids["a+b"]["y0"]) < 1e-6, ids.keys()
+    assert abs(max(ids["d"]["x0"], ids["d"]["x1"]) - 3500) < 1e-6 and ids["d"]["openings"] == "D2", ids["d"]
+    assert "open-D3" in ids and "LOW CONFIDENCE" in ids["open-D3"]["flag"] and br["hosted"] == 3 and len(got) == 4, (br, ids.keys())
     print(f"selftest OK: exact square plan unchanged (0 moved) and a 3 deg wall kept as drawn; the same plan read by eye "
           f"straightened and closed (worst end {worst:.1f} units from the truth); two zones (square + turned 5 deg) each got their own grid; "
-          f"radial fan found from 5 grid lines, walls within {err:.2f} deg of the truth (as read: up to about {raw:.1f} deg)")
+          f"radial fan found from 5 grid lines, walls within {err:.2f} deg of the truth (as read: up to about {raw:.1f} deg); "
+          f"walls joined through doors, every opening hosted")
 
 
 def main():
@@ -566,6 +670,7 @@ def main():
     r.add_argument("walls"); r.add_argument("--grids")
     r.add_argument("--source", choices=list(TOL), default="scan"); r.add_argument("--tol-deg", type=float)
     r.add_argument("--join", type=float, default=12.0); r.add_argument("--line-tol", type=float, default=3.0)
+    r.add_argument("--openings"); r.add_argument("--open-reach", type=float, default=300.0); r.add_argument("--open-off", type=float, default=150.0)
     r.add_argument("--unit-mm", type=float); r.add_argument("--out"); r.add_argument("--overlay", nargs=3, metavar=("PDF", "PAGE", "PNG"))
     n = ap.parse_args()
     if n.selftest:
