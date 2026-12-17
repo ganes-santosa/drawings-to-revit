@@ -384,7 +384,7 @@ def cmd_regularise(n):
             print(f"  {f['name']}: SQUARE, {len(f['grids'])} grid line(s), direction {f['angle']:.2f} deg everywhere")
     print(f"{len(walls)} walls in {len(report)} block(s); walls read as '{n.source}', turned at most {tol:g} deg")
     for bi, cnt, zone, note in report:
-        if cnt > 1 or "confirm" in note.lower():
+        if (len(frames) > 1 and cnt > 1) or "confirm" in note.lower():
             print(f"  block {bi}: {cnt} walls, zone '{zone}'; {note}")
     singles = sum(1 for r in report if r[1] == 1)
     if singles:

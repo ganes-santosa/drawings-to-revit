@@ -34,6 +34,8 @@ Soekarno-Hatta arrival area, architecture part 1 page 5, 1:350 partial plan at 1
 - Check against the ink, independent of the eye reading: the direction of 12 long walls measured from pixels. 9 agree with the fan to 0.3° or better; the other 3 are about 1° off, inside what a thick line allows that measurement. Cross walls measured square to the ray through their middle.
 - After `regularise --source eye`: 40 of 41 walls on the fan, 1 kept off-frame (5.7° off: confirm). Walls moved 47 mm median, 142 mm at most. On the overlay the walls follow the printed ones where the eye reading had drifted.
 - Square view (toilet TO-02 ceiling plan, 31 walls from `raster_walls.py`): median movement 0, at most 10 mm.
+- **Regular vector set, placed in Revit `[VERIFIED BRIN 2026-12-17]`:** BRIN lab, sheet A-016 (wall layout, ground floor), 55 orthogonal model grids. The PDF under the user's view lined up with the model grids to about 10 mm. 404 bands read from the green wall linework, one square frame, nothing turned, at most 27 mm moved: the rule leaves a regular plan alone. 335 walls placed (type DINDING Bata Ringan 125, ground floor to mezzanine) in 60-wall batches, 0 new warnings. Not placed: 69 thick bands (exterior walls with insulation, 210–360 mm: type to decide), 50 mm sandwich and insulation walls (too thin for the band reader), and walls stop at door gaps.
+- Batches of 60 walls per bridge call ran in seconds; 335 in one call timed out and rolled back.
 
 ## 5. Not solved
 - `[LIMIT]` The frame fixes directions, shared lines and closed ends. It does **not** fix where a wall sits: the eye reading is still 150 to 350 mm out at this scale, and short partitions are still missed. Dimension chains or a larger-scale sheet decide positions.
