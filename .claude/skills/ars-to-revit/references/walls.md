@@ -34,6 +34,8 @@ code (A, B, C / DN-01 …) · description · total thickness (and where it was d
 - **Finish codes are not all layers:** paint (W1–W4, W18) has no thickness; corner guard, guide rails (W10, W11A–C) and plinths (F2, F14 = floor codes reused) are accessories. Only tile/stone/panel finishes could become layers, and their thickness is not on the finish legend (only on details).
 - **Finish legends differ by building:** codes used on one building's plans can be missing from its own legend (KPwBI GP uses W17; only the GU legend defines it): RFI.
 - Plan line pairs that do not match any thickness → conflict row, ask.
+- **The hatch names the type when the colour does not** `[VERIFIED BRIN 2026-12-18]`. BRIN A-016 draws bata ringan, sandwich panel 50 and insulation 50 in one green; only the legend hatch differs (bata: long 45° diagonals one way; sandwich: a star of short strokes at many angles; insulation: short chevrons at 45° and 135°). Classify the hatch strokes inside each wall band by angle and length, then find where each class sits across the band. Placing everything as one placeholder type was wrong for 365 of 470 walls. Thresholds are one-project defaults (`[EXPERIMENTAL]`, one BRIN sheet): read them again from each legend.
+- **A layered wall in the legend is placed as one wall per layer, face to face** `[VERIFIED BRIN 2026-12-18]` (no compound type was drawn): bata core at the centre of its hatch, then at most one panel and one insulation layer per side, stacked outward in the order the hatch shows. Two panel zones closer than 100 mm are one panel. Comments carry `#<wall id>/<layer>` so the layers of one wall stay together. Whether the project wants compound types instead is a setup choice: ask.
 
 ### A4–A5. Make the types
 - Duplicate a Basic wall type, then set layers/material in the next call (`types-and-materials.md` §2–3) `[IMPORTED KPwBI-ARS]`.
@@ -75,6 +77,8 @@ mark · type · start/end (mm, plan system) · location line (centre / finish fa
 - **Before deleting joined walls:** disallow joins and `JoinGeometryUtils.UnjoinGeometry`, else the modal "Can't keep elements joined" blocks the API `[IMPORTED KPwBI-ARS]`.
 - New walls sit exactly on the face of existing walls; 1–4 mm overlaps raised dialogs `[IMPORTED KPwBI-ARS]`.
 - One level per call; Mark + Comments on every wall.
+- `Wall.Create(..., Line, typeId, baseLevelId, h, 0, false, false)` then `WALL_KEY_REF_PARAM` = 0 (centreline) and `WALL_HEIGHT_TYPE` = top level placed 470 walls in batches of up to 90 per bridge call, 0 new warnings `[VERIFIED BRIN 2026-12-18]`; one call of 335 timed out and rolled back (12-17).
+- **The pilot wall carries the same tag as its batch row.** On BRIN the pilot was tagged `#0`, the batch `#0/B`; deleting "the pilot" by a comment prefix removed the batch wall too, and one wall went missing until the read-back caught it (469 of 470). Read back every placed tag against the table before reporting `[VERIFIED BRIN 2026-12-18]`.
 
 ### B5b. Audit and repair `[THEORY]`
 Per level: wall end gaps/overlaps, unjoined ends, duplicates (same line, same type), walls not reaching their top, rooms that do not close (`create_room` test points or a room-boundary check), warnings delta.

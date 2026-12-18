@@ -2,6 +2,11 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-18 — BRIN full wall run, types from the legend hatch (unreleased)
+- User deleted all walls in `AK_00_ARS_LAB BRIN BENCHMARK` and asked for a full spin. Types first: the A-016 legend's three wall types share one colour; told apart by hatch (bata diagonals, sandwich star, insulation chevrons). Layered walls placed as one wall per layer, face to face (`walls.md` A3).
+- Placed 470 walls (365 Sandwich Panel 50, 81 Bata Ringan 125, 24 Insulasi 50) in batches of up to 90, all 156 door openings on a wall, 0 new warnings `[VERIFIED BRIN 2026-12-18]`. One bata wall was lost to a pilot-tag mismatch and re-placed after read-back (`walls.md` B4–B5).
+- The hatch classifier and layer stacker ran as session scripts (not in the repo: thresholds tuned to one sheet, `[EXPERIMENTAL]`). Next: make it a tool with a self-test after a second set; heights from sections; joins between layers; 50 mm walls; doors.
+
 ## 2026-12-17 — walls frame first: grids are the reference (unreleased)
 - User rule: the model grids are the reliable reference; walls are understood through them instead of being read one by one. New `scripts/wall_frame.py` (`grids`, `regularise`, `--selftest`) and `references/walls-frame-first.md`, routed from `walls` and `raster`; SKILL rule 6 extended (grids are the reference, not a magnet); `walls.md` B1; `walls-from-scans.md` §2c; "Frames / zones" line in the shared project log template.
 - Frames: square (parallel/square grid lines) or fan (three or more grid lines through one centre). Blocks of touching walls take the best-fitting frame; walls are turned to it within a limit set by the source (vector 0.2, scan 2.5, eye 4 deg `[EXPERIMENTAL Soetta]`), share lines, close ends; off-frame walls are kept as drawn and listed.
