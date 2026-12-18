@@ -6,6 +6,7 @@ Newest first. Record structure changes, verified workflows, unresolved issues. T
 - User deleted all walls in `AK_00_ARS_LAB BRIN BENCHMARK` and asked for a full spin. Types first: the A-016 legend's three wall types share one colour; told apart by hatch (bata diagonals, sandwich star, insulation chevrons). Layered walls first placed as one wall per layer (replaced the same day, see below).
 - Placed 470 walls (365 Sandwich Panel 50, 81 Bata Ringan 125, 24 Insulasi 50) in batches of up to 90, all 156 door openings on a wall, 0 new warnings `[VERIFIED BRIN 2026-12-18]`. One bata wall was lost to a pilot-tag mismatch and re-placed after read-back (`walls.md` B4–B5).
 - Same day, user correction: layered walls must be proper compound types, not loose walls. 207 layer walls replaced by 70 walls of 6 compound types; model now 333 walls, 0 new warnings (`walls.md` A3).
+- Same day, reliability (user: gaps and crossed corners keep appearing; ends must be decided by the drawing, not a fixed distance): new `scripts/wall_check.py` (`coverage`, `ends`, `corners`, `--selftest`), `walls.md` B5b rewritten. BRIN: 172 walls adjusted in the model, wrong ends 378 → 17, 0 new warnings; 53 gaps and the thickness mismatch (160 walls) are open.
 - The hatch classifier and layer stacker ran as session scripts (not in the repo: thresholds tuned to one sheet, `[EXPERIMENTAL]`). Next: make it a tool with a self-test after a second set; heights from sections; joins between layers; 50 mm walls; doors.
 
 ## 2026-12-17 — walls frame first: grids are the reference (unreleased)
