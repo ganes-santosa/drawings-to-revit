@@ -2,6 +2,35 @@
 
 Newest first. Record structure changes, verified workflows, unresolved issues. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-18 — BRIN full wall run, types from the legend hatch (unreleased)
+- User deleted all walls in `AK_00_ARS_LAB BRIN BENCHMARK` and asked for a full spin. Types first: the A-016 legend's three wall types share one colour; told apart by hatch (bata diagonals, sandwich star, insulation chevrons). Layered walls first placed as one wall per layer (replaced the same day, see below).
+- Placed 470 walls (365 Sandwich Panel 50, 81 Bata Ringan 125, 24 Insulasi 50) in batches of up to 90, all 156 door openings on a wall, 0 new warnings `[VERIFIED BRIN 2026-12-18]`. One bata wall was lost to a pilot-tag mismatch and re-placed after read-back (`walls.md` B4–B5).
+- Same day, user correction: layered walls must be proper compound types, not loose walls. 207 layer walls replaced by 70 walls of 6 compound types; model now 333 walls, 0 new warnings (`walls.md` A3).
+- Same day, reliability (user: gaps and crossed corners keep appearing; ends must be decided by the drawing, not a fixed distance): new `scripts/wall_check.py` (`coverage`, `ends`, `corners`, `--selftest`), `walls.md` B5b rewritten. BRIN: 172 walls adjusted in the model, wrong ends 378 → 17, 0 new warnings; 53 gaps and the thickness mismatch (160 walls) are open.
+- The hatch classifier and layer stacker ran as session scripts (not in the repo: thresholds tuned to one sheet, `[EXPERIMENTAL]`). Next: make it a tool with a self-test after a second set; heights from sections; joins between layers; 50 mm walls; doors.
+
+## 2026-12-17 — walls frame first: grids are the reference (unreleased)
+- User rule: the model grids are the reliable reference; walls are understood through them instead of being read one by one. New `scripts/wall_frame.py` (`grids`, `regularise`, `--selftest`) and `references/walls-frame-first.md`, routed from `walls` and `raster`; SKILL rule 6 extended (grids are the reference, not a magnet); `walls.md` B1; `walls-from-scans.md` §2c; "Frames / zones" line in the shared project log template.
+- Frames: square (parallel/square grid lines) or fan (three or more grid lines through one centre). Blocks of touching walls take the best-fitting frame; walls are turned to it within a limit set by the source (vector 0.2, scan 2.5, eye 4 deg `[EXPERIMENTAL Soetta]`), share lines, close ends; off-frame walls are kept as drawn and listed.
+- Run on the Soetta 1:350 eye-read tile `[VERIFIED Soetta 2026-12-17]`, overlay looked at, no Revit: grids 7..9' meet in one centre (0.16 deg), 40 of 41 walls on the fan, 1 off-frame; 9 of 12 long walls measured from the ink agree with the fan to 0.3 deg. Square toilet view: median movement 0, max 10 mm.
+- Same day, BRIN A-016 in the user's model `[VERIFIED BRIN 2026-12-17]`: square vector plan unchanged (max 27 mm), 335 walls placed, 0 new warnings; thick exterior bands, 50 mm walls and door gaps not handled yet.
+- Walls run through openings (user rule, same day): `wall_frame.py regularise --openings` + `bridge_openings`, `walls.md` B2b step 1b, `walls-frame-first.md` §3b. BRIN A-016: 156 openings all hosted, walls re-placed (333) `[VERIFIED BRIN 2026-12-17]`.
+- Not done: positions (still from the reading), arc walls, ring grids, a regular vector set, placing from model grids in Revit `[THEORY]`.
+
+## 2026-12-16 — walls from scans: first tests (unreleased)
+- User concern: walls barely work on good PDFs, so scans need heavy emphasis. New `scripts/raster_walls.py` (`find` wall bands by thickness and faces, `anchor` them to written dimension chains, `score`, `--selftest`) and `references/walls-from-scans.md` (loaded by route `raster`).
+- Run on the Soetta scans `[VERIFIED Soetta 2026-12-16]`, judged on overlays, no Revit: toilet ceiling plan 1:100 (17 mm/px) 31 candidates, clean; same toilet floor plan 53 candidates with about 20 false; partial plan 1:400 (68 mm/px, angled wing) not usable. Anchoring: 17 of 19 walls across x tied to a chain tick; a misread digit caught because two chains did not add up.
+- Walls read by eye from a gridded tile of the 1:400 plan (user question: AI instead of script): 41 walls incl. the angled ones, drift 2–5 px (150–350 mm), short partitions skipped → `walls-from-scans.md` §2b `[EXPERIMENTAL Soetta]`.
+- Open: angled / curved walls, 1:400 plans, doors, wall types, a hand-made truth list, anything in Revit.
+
+## 2026-12-16 — raster input: scanned drawing sets (unreleased)
+- Source: the Soekarno-Hatta terminal tender set (Soetta), every page a picture of a signed A3 print. Cloud session, no Revit.
+- New shared `scripts/sheet_triage.py` (page class, resolution, grade, duplicates, page count) and `scripts/raster_grid.py` (grid bubbles found in the picture, `fit` writes the usual `cal.json`); `pdfio.py` gained `images()` and falls back to the other PDF library when one cannot open a file (the merged scans open in PyMuPDF only). All pass `--selftest` on both libraries.
+- New shared `references/raster-input.md` and route `raster` (`scan`, `scanned`, `triage`); triage is step 1b of the analysis workflow; project log template gained "Input quality".
+- Run on the real scans, structure sheet only `[VERIFIED Soetta 2026-12-16]`: triage of 11 files / 474 pages; sheet SH-01-1105 calibrated from 14 bubbles (bays within 2.1 px, one pixel = 16 mm), a planted misread refused, 51 beam spans read from tiles and drawn over the scan (34 on grids, 17 LOW CONFIDENCE).
+- Architecture scans (150 dpi, 68 mm per pixel at 1:400; part 2 at 48 dpi unusable) were graded, not read: walls from scans are untested.
+- Open: angled / radial grids, reading letters automatically, double reading, nothing placed in Revit.
+
 ## 2026-12-02 — RSUD improvement brief 2: floors by coverage, envelope, signage (unreleased)
 - Source: brief from the RSUD Cakung ARS agent, kept in `assets/field-reports/2026-12-02-rsud-cakung-ars-floors-envelope.md`. `[VERIFIED RSUD-ARS 2026-12-02]` = run by that agent on RSUD Lt1 (one level of one project).
 - **`floors.md` Stage B rewritten "coverage first"** (F0–F8): the STR slab top faces are the coverage target, the remainder is cut by solid Boolean, open regions are split by blades, the finish comes from tags with a recorded basis, floors are built from exact outlines, and a **coverage gate per level** closes the work. Zones are un-parked as part of the floors route; Revit Room elements and room schedules stay parked.

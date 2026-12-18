@@ -53,7 +53,7 @@ Sheet-title words: `Denah` = plan, `Potongan` = section, `Detail`, `Eksisting` =
 - Script set: `beam_checks.py` (tags, tag check, edge test, reverse check), `columns_vs_drawing.py`, `plan_crop.py` (crop by plan mm with the model beams drawn on it: the picture to show the user), `glyph_labels.py`, `sheet_diff.py` (revisions), `find_schedules.py`. Each has `--selftest`.
 - **Rotated text comes out as single characters** `[VERIFIED RSUD 2026-11-27]`: group non-upright characters by column (x within 1.5 pt, consecutive in y within 3.5 pt); `beam_checks.py tags` does this.
 - `[LIMIT]` Vector text/labels are often outlined glyphs: tools return nothing. `glyph_labels.py find` clusters the strokes (one line width, gaps < 1.6 pt) into a numbered contact sheet to read by eye `[VERIFIED RSUD 2026-11-27]`; record which sheets needed it and re-check critical ones.
-- `[LIMIT]` Scanned/raster PDFs have no vectors: measurement accuracy is limited to pixel resolution; calibrate on dimension ticks and state reduced confidence.
+- **Scanned / picture-only pages** have no text and no vectors: these tools return nothing on them. Grade the set with `sheet_triage.py`, then follow `references/raster-input.md` (`raster_grid.py` for calibration) `[VERIFIED Soetta 2026-12-16]`.
 
 ## 5. Interpretation lessons (all `[IMPORTED KPwBI]` unless tagged)
 - **Line weights carry meaning, per project.** In that set: paired dashed lines (6.0) = beam faces; 7.0 = slab/building outline; 2.0 X-marks = voids; grey hatch = waterproofing. An X pattern in a slab cell was void marking, not bracing. *Always read the legend and measure line widths; never assume these values transfer.* `[THEORY]` for other projects.

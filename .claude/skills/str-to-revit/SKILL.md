@@ -48,6 +48,7 @@ Every route loads this file plus the files listed. `⊕` = always also load `ref
 | `roof` (`framing`, `steel`, `trusses`, `truss`, `bracing`, `purlins`, `canopy`, `atap`) | `workflows/element-modeling-workflow.md`, `references/building-logic.md`, `references/roof-framing.md` | Steel roof: trusses, arches, roof frames, canopies, purlins, rods. Default: Revit Structural Trusses, method asked at setup (beams.md covers plain beams) |
 | `families` (`family`, `types`) | `references/revit-families.md` | Family/type selection and creation |
 | `api` (`automation`, `mcp`, `probe`, `bridge`) | `references/revit-bridge.md`, `references/revit-api-and-automation.md` | Bridge behaviour (shared with ARS), probing, script limits, finding what the user points at |
+| `raster` (`scan`, `scanned`, `triage`) | `references/raster-input.md`, `references/drawing-interpretation.md` | Scanned or picture-only sets: grade the pages first, calibrate on bubbles, read in tiles, confidence on every element |
 | `revise` (`addendum`, `revision`, `diff`) | `workflows/revision-workflow.md`, `references/drawing-interpretation.md` | A reissued set or addendum: list the differences first, adopt point by point |
 | `review` (`qc`, `validate`, `check`, `audit`) | `workflows/quality-control-workflow.md`, `references/model-validation.md`, `references/building-logic.md` | Compare model to drawings; report |
 | `troubleshoot` (`debug`, `fix`, `error`) | `references/troubleshooting.md`, then the element reference for the failing element | Diagnose the current problem |

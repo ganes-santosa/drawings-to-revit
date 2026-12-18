@@ -2,6 +2,13 @@
 
 Newest first. Record: structure changes, verified workflows, unresolved issues, lessons. Tested results themselves go to `references/` (+ `lessons-learned.md`).
 
+## 2026-12-16 — raster input: scanned drawing sets (unreleased)
+- Source: the Soekarno-Hatta terminal tender set (Soetta), every page a picture of a signed A3 print. Cloud session, no Revit.
+- New shared `scripts/sheet_triage.py` (page class, resolution, grade, duplicates, page count) and `scripts/raster_grid.py` (grid bubbles found in the picture, `fit` writes the usual `cal.json`); `pdfio.py` gained `images()` and falls back to the other PDF library when one cannot open a file (the merged scans open in PyMuPDF only). All pass `--selftest` on both libraries.
+- New shared `references/raster-input.md` and route `raster` (`scan`, `scanned`, `triage`); triage is step 1b of the analysis workflow; project log template gained "Input quality".
+- Run on the real scans `[VERIFIED Soetta 2026-12-16]`: triage of 11 files / 474 pages; sheet SH-01-1105 calibrated from 14 bubbles (bays within 2.1 px, one pixel = 16 mm), a planted misread refused, 51 beam spans read from tiles and drawn over the scan (34 on grids, 17 LOW CONFIDENCE).
+- Open: angled / radial grids, reading letters automatically, double reading, nothing placed in Revit.
+
 ## 2026-12-02 — RSUD improvement brief 2 (ARS floors): structural side (unreleased)
 - `slabs.md` B5d: slab top faces are the coverage target of the architecture floors; joints stay gaps and are recorded; `building-logic.md` §7 row for rebuilt slabs. Shared `revit-bridge.md` gained the solid Boolean facts and the delete-and-create trap.
 

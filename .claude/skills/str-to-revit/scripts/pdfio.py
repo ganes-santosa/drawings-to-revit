@@ -16,6 +16,8 @@ All coordinates are PDF points, origin top-left, y down (the pdfplumber conventi
   pg.words()     -> [(x0, top, x1, bottom, text, upright)]
   pg.chars()     -> [(x0, top, x1, bottom, char, upright, size)]
   pg.render(dpi) -> PIL.Image (RGB)
+  pg.images()    -> [(x0, top, x1, bottom, px_w, px_h)]   embedded pictures: place on the page and pixel size
+                    (a scanned sheet is one picture over the whole page; dpi = px_w / ((x1 - x0) / 72))
   pdfio.page_count(path)
 
 Known limit: pages stored with /Rotate are read in the stored orientation by PyMuPDF's
@@ -61,27 +63,53 @@ def backend():
     return BACKEND
 
 
-def page_count(path):
-    if backend() == "pdfplumber":
+_FALLBACK = {}   # path -> backend that could open it, when the first choice could not
+
+
+def _open(path, kind):
+    if kind == "pdfplumber":
         import pdfplumber
-        with pdfplumber.open(path) as pdf:
-            return len(pdf.pages)
-    with _fitz().open(path) as doc:
-        return doc.page_count
+        return pdfplumber.open(path)
+    return _fitz().open(path)
+
+
+def open_any(path):
+    """Open with the chosen backend; if it cannot read this file, try the other one (some merged scans
+    open in PyMuPDF only).  -> (kind, document).  A forced PDFIO_BACKEND is not overridden."""
+    path = str(path)
+    first = _FALLBACK.get(path) or backend()
+    try:
+        return first, _open(path, first)
+    except Exception as e:  # noqa: BLE001
+        if os.environ.get("PDFIO_BACKEND"):
+            raise
+        other = "pymupdf" if first == "pdfplumber" else "pdfplumber"
+        try:
+            doc = _open(path, other)
+        except Exception:  # noqa: BLE001
+            raise e
+        import sys
+        print(f"pdfio: {first} could not open {os.path.basename(path)} ({type(e).__name__}); using {other} for this file", file=sys.stderr)
+        _FALLBACK[path] = other
+        return other, doc
+
+
+def page_count(path):
+    kind, doc = open_any(path)
+    try:
+        return len(doc.pages) if kind == "pdfplumber" else doc.page_count
+    finally:
+        doc.close()
 
 
 class Page:
     def __init__(self, path, page_no):
         self.path, self.no = str(path), int(page_no)
-        self.kind = backend()
+        self.kind, self._pdf = open_any(self.path)
+        self._pg = self._pdf.pages[self.no - 1] if self.kind == "pdfplumber" else self._pdf[self.no - 1]
         if self.kind == "pdfplumber":
-            import pdfplumber
-            self._pdf = pdfplumber.open(self.path)
-            self._pg = self._pdf.pages[self.no - 1]
             self.width, self.height = float(self._pg.width), float(self._pg.height)
         else:
-            self._pdf = _fitz().open(self.path)
-            self._pg = self._pdf[self.no - 1]
             self.width, self.height = float(self._pg.rect.width), float(self._pg.rect.height)
         self._draw = None
 
@@ -191,6 +219,19 @@ class Page:
                         else:
                             cur.append((*ch["bbox"], ch["c"]))
                 flush()
+        return out
+
+    # ------------------------------------------------------------------ pictures
+    def images(self):
+        out = []
+        if self.kind == "pdfplumber":
+            for im in self._pg.images:
+                w, h = im.get("srcsize") or (0, 0)
+                out.append((float(im["x0"]), float(im["top"]), float(im["x1"]), float(im["bottom"]), int(w), int(h)))
+            return out
+        for im in self._pg.get_image_info():
+            x0, y0, x1, y1 = im["bbox"]
+            out.append((float(x0), float(y0), float(x1), float(y1), int(im["width"]), int(im["height"])))
         return out
 
     # ------------------------------------------------------------------ raster
